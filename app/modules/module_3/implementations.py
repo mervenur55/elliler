@@ -1,10 +1,144 @@
 # app/modules/module_3/implementations.py
-from app.modules.module_3.base import BaseClass3
+from app.modules.module_3.base import HasatTemel
 
-class Base3SubClass1(BaseClass3):
-    def method3(self):
-        print(f"Sinif Attribute: {self.base3Attribute}")
 
-class Base3SubClass2(BaseClass3):
-    def method3(self):
-        print(f"Sinif Attribute: {self.base3Attribute}")
+#tahıl ürünlerini hasat bilgilerini yönetir
+class TahilHasadi(HasatTemel):
+    def __init__(self,hasat_id,parsel_id,urun_adi, miktar_kg,kalite ,nem_orani,durum='recorded'):
+        super().__init__(hasat_id,parsel_id,urun_adi,miktar_kg,kalite,durum)
+        self.nem_orani=nem_orani
+
+    #tahılın nem oranını döndürür
+    @property
+    def nem_orani(self):
+        return self.__nem_orani
+
+    #nem oranın geçerliliğini kontrol eder
+    @nem_orani.setter
+    def nem_orani(self,deger):
+        if type(deger) not in (int,float):
+            raise TypeError('nem oranı sayısal olmalıdır.')
+        if not 0<= deger <=100:
+            raise ValueError('nem oranı 0 ile 100 arasında olmalıdır.')
+        self.__nem_orani =deger
+
+    #tahılın depolama koşullarını belirler
+    def depolama_kosullari(self):
+        return 'kuru, serin ve havalandırılan ortamda saklayın'
+
+    def kalite_degerlendir(self):
+        return f'tahıl kalitesi: {self.kalite}, Nem oranı : %{self.nem_orani}'
+
+    #nem oranın verilen sınırı aşıp aşmadığını kontrol eder.
+    def nem_kontrolu(self,nem_siniri):
+        if type(nem_siniri) not in (int,float):
+            raise TypeError('nem sınırı sayısal olmalıdır.')
+        if not 0<= nem_siniri<=100:
+            raise ValueError('geçersiz nem sınırı.')
+        return self.nem_orani<=nem_siniri
+
+    #tahılın içerdiği su miktarını hesaplar.
+    def su_miktari(self):
+        return self.miktar_kg*self.nem_orani/100
+
+    # tahılın kuru madde miktarını hesaplar.
+    def kuru_madde_miktari(self):
+        return self.miktar_kg-self.su_miktari()
+
+
+    #sebze ürünlerini kontrol eder
+class SebzeHasadi(HasatTemel):
+
+    def __init__(self,hasat_id,parsel_id,urun_adi, miktar_kg,kalite ,raf_omru,durum='recorded'):
+        super().__init__(hasat_id,parsel_id,urun_adi,miktar_kg,kalite,durum)
+        self.raf_omru=raf_omru
+
+    #sebzenin raf ömrünü döndürür
+    @property
+    def raf_omru(self):
+        return self.__raf_omru
+
+    #raf ömrünün geçerliliğini kontrol edr
+    @raf_omru.setter
+    def raf_omru(self,deger):
+        if type(deger)!=int:
+            raise TypeError('raf ömrü değeri tam sayı olmalıdır.')
+        if deger<=0:
+            raise ValueError('raf ömrü değeri pozitif olmalıdır.')
+        self.__raf_omru=deger
+
+    #sebzenin depolama koşulları
+    def depolama_kosullari(self):
+        return f'ürün türüne uygun ortam, tahmini raf ömrü{self.raf_omru} gün.'
+
+    #sebzenin kalite ve raf ömrü bilgilerini değerlendirir.
+    def kalite_degerlendir(self):
+        return f'sebze kalitesi:{self.kalite},Raf ömrü: {self.raf_omru} gün'
+
+    #geçen gün sayısının geçerliliğini kontrol eder.
+    def gecen_gun_konrolu(self,gecen_gun):
+        if type(gecen_gun) != int:
+            raise TypeError('gün sayısı tam sayı olmalıdır.')
+        if gecen_gun<0:
+            raise ValueError('gün sayısı negatif olmaz')
+
+    #kalan tahmini raf ömrünü hesaplar.
+    def kalan_raf_omru(self,gecen_gun):
+        self.gecen_gun_konrolu(gecen_gun)
+        return max(0, self.raf_omru - gecen_gun)
+
+    #tahmini raf ömrünün bittip bitmediğini kontol eder.
+    def raf_omru_doldu_mu(self,gecen_gun):
+        return self.kalan_raf_omru(gecen_gun)==0
+
+    #meyve ürünlerinin hasat bilgilerini yönetir.
+class MeyveHasadi(HasatTemel):
+    def __init__(self,hasat_id,parsel_id,urun_adi,miktar_kg,kalite,kalibre,durum='recorded'):
+        super().__init__(hasat_id,parsel_id,urun_adi,miktar_kg,kalite,durum)
+        self.kalibre=kalibre
+
+    #meyvenin milimetre cinsinden çapını döndürür
+    #birimleri kendim belirledim
+    @property
+    def kalibre(self):
+        return self.__kalibre
+
+    #kalibre değerinin geçerliliğini kontrol eder.
+    @kalibre.setter
+    def kalibre(self,deger):
+        if type(deger) not in (int,float):
+            raise TypeError('kalibre değeri sayısal olmalıdır.')
+        if deger <=0:
+            raise ValueError('kalibre değeri pozitif olmalıdır.')
+        self.__kalibre = deger
+
+    #meyvenin depolama koşullarını belirler.
+    def depolama_kosullari(self):
+        return 'meyve türüne uygun sıcaklık ve nemde, ezilmeden saklanmalıdır.'
+
+    #meyvenin kalite ve kalibre bilgilerini degerlendirir.
+    def kalite_degerlendir(self):
+        return f'meyve kalitesi: {self.kalite}, kalibre: {self.kalibre} mm'
+
+    #meyve çapını santimetreye dönüştürür.
+    def santimetreye_donustur(self):
+        return self.kalibre / 10
+
+    #meyvenin istenen boyut aralığında olup olmadığını kontrol eder
+    def kalibre_kontrolu(self,alt_sinir,ust_sinir):
+        if type(alt_sinir) not in (int,float):
+            raise TypeError ('alt sınır sayısal olmalıdır.')
+        if type(ust_sinir) not in (int,float):
+            raise ValueError('üst sınır sayısal olmalıdır.')
+        if not 0 < alt_sinir <= ust_sinir:
+            raise ValueError('geçersiz kalibre aralığı.')
+        return alt_sinir <= self.kalibre <= ust_sinir
+
+    
+
+    
+
+    
+
+        
+
