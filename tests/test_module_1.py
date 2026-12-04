@@ -1,20 +1,93 @@
 import pytest
+from app.modules.module_1.base import TemelParsel
 from app.modules.module_1.implementations import TahilParseli,SebzeParseli,MeyveBahcesi
-def test_create_field():
-    parsel=TahilParseli("P001", "Kuzey Tarlası", 12, "Killi", "Buğday", 400)
-    assert parsel.durum=="empty"
-    assert parsel.urun_adi is None
-    assert parsel.beklenen_verimi_hesapla()==4800
+def tahil_olustur():
+    return TahilParseli("P001", "Kuzey Tarlası", 10, "Killi", "Buğday", 300)
+def sebze_olustur():
+    return SebzeParseli("P002", "Sebze Tarlası", 8, "Tınlı", 3, 500)
+def meyve_olustur():
+    return MeyveBahcesi("P003", "Elma Bahçesi", 6, "Kumlu", 40, 25)
 
-@pytest.mark.parametrize("alan",[0,-5])
-def test_invalid_area_raises_error(alan):
+def test_parsel_olusturma():
+    parsel = tahil_olustur()
+    assert parsel.parsel_no == "P001"
+    assert parsel.alan_dekar == 10
+    assert parsel.durum == "empty"
+    assert parsel.urun_adi is None
+def test_gecersiz_alan():
+    for hatali_alan in (0, -5, "12", None, True, float("inf"), float("nan")):
+        with pytest.raises(ValueError):
+            TahilParseli("P001", "Test", hatali_alan, "Killi", "Buğday", 300)
+def test_soyut_sinif_olusturulamaz():
+    with pytest.raises(TypeError):
+        TemelParsel("P001", "Test", 10, "Killi")
+def test_beklenen_verim_hesabi():
+    assert tahil_olustur().beklenen_verimi_hesapla() == 3000
+    assert sebze_olustur().beklenen_verimi_hesapla() == 4000
+    assert meyve_olustur().beklenen_verimi_hesapla() == 1000
+def test_ozetle_her_tur_icin_farkli():
+    assert tahil_olustur().ozetle() == "P001 | Kuzey Tarlası | 10 dekar | Boş"
+    assert sebze_olustur().ozetle() == "P002 | Sebze Tarlası | 8 dekar | Boş | 3 günde bir sulanır"
+    assert meyve_olustur().ozetle() == "P003 | Elma Bahçesi | 6 dekar | Boş | 40 ağaç"
+def test_cok_bicimlilik():
+    parseller = [tahil_olustur(), sebze_olustur(), meyve_olustur()]
+    assert len({parsel.ozetle() for parsel in parseller}) == 3
+    assert [parsel.beklenen_verimi_hesapla() for parsel in parseller] == [3000, 4000, 1000]
+def test_gecersiz_sebze_degerleri():
     with pytest.raises(ValueError):
-        TahilParseli("P002", "Güney Tarlası", alan, "Killi", "Arpa", 350)
-def test_sebze_parseli_ozet_ve_verim():
-    parsel = SebzeParseli("P002", "Sebze Tarlası", 8, "Tınlı", 3, 600)
-    assert "3 günde bir sulanır" in parsel.ozetle()
-    assert parsel.beklenen_verimi_hesapla()==4800
-def test_meyve_bahcesi_ozet_ve_verim():
-    parsel = MeyveBahcesi("P003", "Elma Bahçesi", 6, "Kumlu", 40, 25)
-    assert "40 ağaç" in parsel.ozetle()
-    assert parsel.beklenen_verimi_hesapla()==1000
+        SebzeParseli("P002", "Test", 8, "Tınlı", 0, 500)
+    with pytest.raises(ValueError):
+        SebzeParseli("P002", "Test", 8, "Tınlı", 2.5, 500)
+    with pytest.raises(ValueError):
+        SebzeParseli("P002", "Test", 8, "Tınlı", 3, -1)
+def test_gecersiz_meyve_degerleri():
+    with pytest.raises(ValueError):
+        MeyveBahcesi("P003", "Test", 6, "Kumlu", 0, 25)
+    with pytest.raises(ValueError):
+        MeyveBahcesi("P003", "Test", 6, "Kumlu", 10.5, 25)
+    with pytest.raises(ValueError):
+        MeyveBahcesi("P003", "Test", 6, "Kumlu", 40, float("nan"))
+def test_urun_ek_durumu_degistirir():
+    parsel = tahil_olustur()
+    parsel.urun_ek("Buğday")
+    assert parsel.urun_adi == "Buğday"
+    assert parsel.durum == "ekili"
+def test_dolu_parsele_urun_ekilemez():
+    parsel = tahil_olustur()
+    parsel.urun_ek("Buğday")
+    with pytest.raises(ValueError):
+        parsel.urun_ek("Arpa")
+def test_bos_parsel_adi_reddedilir():
+    with pytest.raises(ValueError, match="Parsel adı"):
+        TahilParseli("P001", "   ", 12, "Killi", "Buğday", 400)
+def test_bos_urun_adi_durumu_degistirmez():
+    parsel = tahil_olustur()
+    with pytest.raises(ValueError, match="Ürün adı"):
+        parsel.urun_ek("   ")
+    assert parsel.urun_adi is None
+    assert parsel.durum == "empty"
+def test_gecersiz_durum_reddedilir():
+    parsel = tahil_olustur()
+    with pytest.raises(ValueError, match="Geçersiz durum"):
+        parsel.durum = "abc"
+    assert parsel.durum == "empty"
+def test_bos_parsel_olustur_alt_sinifi_olusturur():
+    parsel = TahilParseli.bos_parsel_olustur("P001", "Kuzey Tarlası", 12, "Killi", tahil_turu="Buğday", dekar_basina_verim_kg=400)
+    assert isinstance(parsel, TahilParseli)
+    assert parsel.durum == "empty"
+def test_sozlukten_parsel_olusturma():
+    veriler = {"parsel_no": "P002", "ad": "Sebze Tarlası", "alan_dekar": 8, "toprak_turu": "Tınlı", "sulama_araligi_gun": 3, "dekar_basina_verim_kg": 600}
+    parsel = SebzeParseli.sozlukten_parsel_olustur(veriler)
+    assert isinstance(parsel, SebzeParseli)
+    assert parsel.sulama_araligi_gun == 3
+    assert parsel.beklenen_verimi_hesapla() == 4800
+def test_sozlukten_parsel_olustur_eksik_bilgi_reddedilir():
+    with pytest.raises(ValueError):
+        SebzeParseli.sozlukten_parsel_olustur({"parsel_no": "P002", "ad": "Sebze Tarlası"})
+def test_alan_dogrulama_ve_donusum():
+    assert TemelParsel.alan_gecerli_mi(12)
+    assert not TemelParsel.alan_gecerli_mi(0)
+    assert not TemelParsel.alan_gecerli_mi(-5)
+    assert TemelParsel.dekari_metrekareye_cevir(12) == 12000
+    with pytest.raises(ValueError):
+        TemelParsel.dekari_metrekareye_cevir(-1)

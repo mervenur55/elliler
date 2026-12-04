@@ -9,7 +9,7 @@ class TemelParsel(ABC):
     }
     def __init__(self,parsel_no,ad,alan_dekar,toprak_turu):
         self._parsel_no=parsel_no
-        self._ad=ad
+        self.ad=ad
         self.alan_dekar=alan_dekar
         self._toprak_turu=toprak_turu
         self._urun_adi=None
@@ -20,37 +20,66 @@ class TemelParsel(ABC):
     @property
     def ad(self):
         return self._ad
+    @ad.setter
+    def ad(self,deger):
+        if not isinstance(deger,str) or not deger.strip():
+            raise ValueError("Parsel adı boş olamaz.")
+        self._ad=deger.strip()
     @property
     def toprak_turu(self):
         return self._toprak_turu
     @property
     def urun_adi(self):
         return self._urun_adi
+    @urun_adi.setter
+    def urun_adi(self,deger):
+        if deger is not None:
+            if not isinstance(deger,str) or not deger.strip():
+                raise ValueError("Ürün adı boş olamaz.")
+            deger=deger.strip()
+        self._urun_adi=deger
     @property
     def alan_dekar(self):
         return self._alan_dekar
     @alan_dekar.setter
-    def alan_dekar(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("parsel alanı bir sayı olmalıdır.")
-        if not 0<deger<float("inf"):
-            raise ValueError("parsel alanı pozitif ve sonlu olmalıdır.")
-        self._alan_dekar=deger
+    def alan_dekar(self, deger):
+        if not self.alan_gecerli_mi(deger):
+            raise ValueError("Parsel alanı pozitif ve sonlu bir sayı olmalı.")
+        self._alan_dekar = deger
     @property
     def durum(self):  
         return self._durum
     @durum.setter
     def durum(self,deger):
         if deger not in self.gecerli_durumlar:
-            raise ValueError(f"geçersiz durum:{deger}")
+            raise ValueError(f"Geçersiz durum:{deger}")
         self._durum=deger
     def urun_ek(self,urun_adi):
         if self.durum !="empty":
             raise ValueError("sadece boş parsele ürün ekilebilir.")
         if not isinstance(urun_adi,str) or not urun_adi.strip():
-            raise ValueError("ürün adı boş olamaz.")
-        self._urun_adi=urun_adi.strip()
+            raise ValueError("Ürün adı boş olamaz.")
+        self.urun_adi=urun_adi.strip()
         self.durum="ekili"
+    @staticmethod
+    def alan_gecerli_mi(deger):
+        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
+            return False
+        return 0< deger<float("inf")
+    @staticmethod
+    def dekari_metrekareye_cevir(alan_dekar):
+        if not TemelParsel.alan_gecerli_mi(alan_dekar):
+            raise ValueError("parsel alanı pozitif olmalıdır.")
+        return alan_dekar*1000
+    @classmethod
+    def bos_parsel_olustur(cls,parsel_no,ad,alan_dekar, toprak_turu, **tur_bilgileri):
+        return cls(parsel_no, ad, alan_dekar, toprak_turu, **tur_bilgileri)
+    @classmethod
+    def sozlukten_parsel_olustur(cls,veriler):
+        try:
+            return cls.bos_parsel_olustur(**veriler)
+        except TypeError as hata:
+            raise ValueError(f"Parsel bilgileri geçersiz: {hata}") from hata
     @abstractmethod
     def ozetle(self):
         pass

@@ -1,11 +1,10 @@
 from .base import TemelParsel
 def pozitif_sayi_dogrula(deger,mesaj,tam_sayi=False):
-    gecerli_tipler=int if tam_sayi else (int,float)
-    if isinstance(deger,bool) or not isinstance(deger,gecerli_tipler) :
-        raise ValueError(mesaj)
-    if not 0 <deger<float("inf"):
+    gecerli_tipler = int if tam_sayi else (int, float)
+    if isinstance(deger, bool) or not isinstance(deger, gecerli_tipler) or not 0 < deger < float("inf"):
         raise ValueError(mesaj)
     return deger
+    
 
 class TahilParseli(TemelParsel):
     def __init__(self,parsel_no,ad,alan_dekar,toprak_turu,tahil_turu,dekar_basina_verim_kg):
@@ -20,11 +19,8 @@ class TahilParseli(TemelParsel):
         return self._dekar_basina_verim_kg
     @dekar_basina_verim_kg.setter
     def dekar_basina_verim_kg(self,deger):
-        if isinstance(deger,bool) or not isinstance(deger,(int,float)):
-            raise ValueError("dekar başına verim bir sayı olmalıdır.")
-        if not 0<deger<float("inf"):
-            raise ValueError("dekar başına pozitif ve sonlu sayı olmalıdır.")
-        self._dekar_basina_verim_kg=deger
+        self._dekar_basina_verim_kg = pozitif_sayi_dogrula(deger, "Dekar başına verim pozitif ve sonlu bir sayı olmalı.")
+        
     def ozetle(self):
         etiket=self.durum_etiketleri[self.durum]
         return f"{self.parsel_no} | {self.ad} | {self.alan_dekar} dekar | {etiket}"
