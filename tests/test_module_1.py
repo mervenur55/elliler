@@ -1,6 +1,7 @@
 import pytest
 from app.modules.module_1.base import TemelParsel
 from app.modules.module_1.implementations import TahilParseli,SebzeParseli,MeyveBahcesi
+from app.modules.module_1.repository import ParselDeposu
 def tahil_olustur():
     return TahilParseli("P001", "Kuzey Tarlası", 10, "Killi", "Buğday", 300)
 def sebze_olustur():
@@ -91,3 +92,29 @@ def test_alan_dogrulama_ve_donusum():
     assert TemelParsel.dekari_metrekareye_cevir(12) == 12000
     with pytest.raises(ValueError):
         TemelParsel.dekari_metrekareye_cevir(-1)
+def test_depo_parsel_ekler_ve_bulur():
+    depo=ParselDeposu()
+    parsel=tahil_olustur()
+    depo.ekle(parsel)
+    assert depo.numaraya_gore_bul("P001") is parsel
+    assert depo.tumunu_getir() == [parsel]
+def test_depo_parseli_siler():
+    depo=ParselDeposu()
+    depo.ekle(tahil_olustur())
+    depo.sil("P001")
+    assert depo.tumunu_getir()==[]
+    with pytest.raises(ValueError,match="Parsel bulunamadı"):
+        depo.numaraya_gore_bul("P001")
+def test_depo_durumuna_gore_filtreler():
+    depo=ParselDeposu()
+    tahil=tahil_olustur()
+    sebze=sebze_olustur()
+    depo.ekle(tahil)
+    depo.ekle(sebze)
+    tahil.urun_ek("Buğday")
+    assert depo.duruma_gore_filtrele("ekili")==[tahil]
+    assert depo.duruma_gore_filtrele("empty")==[sebze]
+def test_depo_parsel_olmayan_nesneyi_reddeder():
+    depo=ParselDeposu()
+    with pytest.raises(ValueError,match="Yalnızca parsel"):
+        depo.ekle("P001")
