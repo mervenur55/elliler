@@ -183,7 +183,74 @@ class HasatServisi:
             toplam+= hasat.miktar_kg
         return toplam
     
+    #hasatın güncel dururmunu getirir.
+    def hasat_durumu(self,hasat_id):
+        hasat=self.hasat_getir(hasat_id)
+        return hasat.durum
+
+    #hasadın depoya uygun olup olmadığını kontrol eder.
+    def depolanabilir_mi(self,hasat_id):
+        hasat =self.hasat_getir(hasat_id)
+        return hasat.durum == 'recorded'
+
+    #hasadı depoya alır.
+    def depoya_al(self,hasat_id):
+        hasat= self.hasat_getir(hasat_id)
+
+        if not self.depolanabilir_mi(hasat_id):
+            raise ValueError('sadece kaydedilmiş hasatlar depolanabilir.')
+
+        hasat.durum='stored'
+        self.__repository.guncelle(hasat)
+        return hasat
+    #hasadın bozulmuş olup olmadığını kontrol eder.
+    def bozulabilir_mi(self,hasat_id):
+        hasat=self.hasat_getir(hasat_id)
+        return hasat.durum in ('recorded','stored')
+
+    #hasadı bozulmuş olarak işaretler
+    def bozulmus_isaretle(self,hasat_id):
+        hasat=self.hasat_getir(hasat_id)
     
+        if not self.bozulabilir_mi(hasat_id):
+            raise ValueError('bu hasat bozulmuş olarak işaretlenmez.')
+        hasat.durum='spoiled'
+        self.__repository.guncelle(hasat)
+        return hasat
+
+    #depolanmış hasadın satışa uygun olup olmadığını kontrol eder.
+    def satilabilir_mi(self,hasat_id):
+        hasat= self.hasat_getir(hasat_id)
+        return hasat.durum =='stored'
+
+    #hasadı satılmış olarak işaretler.
+    def satis_yap(self,hasat_id):
+        hasat= self.hasat_getir(hasat_id)
+
+        if not self.satilabilir_mi(hasat_id):
+            raise ValueError('sadece depolanmış hasatlar satılabilir.')
+
+
+        hasat.durum='sold'
+        self.__repository.guncelle(hasat)
+        return hasat
+
+
+    #depoda bulunan hasatları listeler
+    def depodaki_hasatlar(self):
+        return self.__repository.duruma_gore_filtrele('stored')
+
+    #bozulmuş hasatları listeler
+    def bozulmus_hasatlar(self):
+        return self.__repository.duruma_gore_filtrele('spoiled')
+
+    #satılmış hasatları listeler
+    def satilmis_hasatlar(self):
+        return self.__repository.duruma_gore_filtrele('sold')
+
+        
+    
+
 
     
 
