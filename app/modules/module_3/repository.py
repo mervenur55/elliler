@@ -48,7 +48,7 @@ class HasatRepository:
 
     #bütün hasat kayıtlarını liste olarak döndürür.
     def tum_kayitlar(self):
-        return list(self.__kayitlar.values)
+        return list(self.__kayitlar.values())
 
     #toplam hasat kaydı sayısını döndürür.
     def kayit_sayisi(self):
@@ -75,6 +75,64 @@ class HasatRepository:
             if hasat.parsel_id == parsel_id:
                 sonuc.append(hasat)
         return sonuc
+    #ürün adına göre hasat kayıtlarını filtreler
+    def urune_gore_filtrele(self,urun_adi):
+        if not isinstance(urun_adi,str):
+            raise TypeError('ürün adı metin olamlıdır.')
+        urun_adi=urun_adi.strip().casefold()
+        if not urun_adi:
+            raise ValueError('ürün adı boş olamaz')
+
+        sonuc=[]
+        for hasat in self.__kayitlar.values():
+            if hasat.urun_adi.casefold() == urun_adi:
+                sonuc.append(hasat)
+        return sonuc
+
+    #hasat durumuna göre kayıtları filtreler.
+    def duruma_gore_filtrele(self,durum):
+        if not isinstance(durum,str):
+            raise TypeError('durum metin olmalıdır')
+        durum=durum.strip().lower()
+        if durum not in HasatTemel.hasat_durumlari():
+            raise ValueError('geçersiz hasat durumu')
+
+        sonuc=[]
+        for hasat in self.__kayitlar.values():
+            if hasat.durum==durum:
+                sonuc.append(durum)
+        return sonuc
+
+    #hasat kalitesine göre kayıtları filtreler.
+    def kaliteye_gore_filtrele(self,kalite):
+        if not isinstance(kalite,str):
+            raise TypeError('kalite metin olmalıdır.')
+        kalite =kalite.strip().upper()
+        if kalite not in HasatTemel.kalite_seviyeleri():
+            raise ValueError('geçersiz kalite seviyesi')
+
+        sonuc=[]
+        for hasat in self.__kayitlar.values():
+            if hasat.kalite == kalite:
+                sonuc.append(hasat)
+        return sonuc
+
+    #mevcud hasat kaydını günceller.
+    def guncelle(self,hasat):
+        if not isinstance(hasat,HasatTemel):
+            raise TypeError('Geçerli bir hasat nesnesi girilmelidir.')
+
+        hasat_id =hasat.hasat_id
+        self.id_ile_bul(hasat_id)
+        self.__kayitlar[hasat_id]=hasat
+        return hasat
+    
+    
+        
+
+     
+
+
 
 
 
