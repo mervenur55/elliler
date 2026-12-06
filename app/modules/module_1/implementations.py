@@ -73,5 +73,30 @@ class MeyveBahcesi(TemelParsel):
     def beklenen_verimi_hesapla(self):
         return self.agac_sayisi*self.agac_basina_verim_kg
     
+class ParselServisi:
+    SONRAKI_DURUMLAR={ "ekili": "buyuyor" , 
+                      "buyuyor": "hasada_hazir",
+    }
+    def __init__(self,depo):
+        self._depo=depo
+    def parsel_ekle(self,parsel):
+        self._depo.ekle(parsel)
+    def parsel_getir(self,parsel_no):
+        return self._depo.numaraya_gore_bul(parsel_no)
+    def urun_ek(self,parsel_no,urun_adi):
+        parsel=self.parsel_getir(parsel_no)
+        parsel.urun_ek(urun_adi)
+    def durum_guncelle(self,parsel_no,yeni_durum):
+        parsel=self.parsel_getir(parsel_no)
+        if self.SONRAKI_DURUMLAR.get(parsel.durum) != yeni_durum:
+            raise ValueError("Geçersiz durum geçişi.")
+        parsel.durum=yeni_durum
+    def parseli_bosalt(self,parsel_no):
+        parsel=self.parsel_getir(parsel_no)
+        if parsel.durum != "hasada_hazir":
+            raise ValueError("Yalnızca hasada hazır parsel boşaltılabilir.")
+        parsel.urun_adi=None
+        parsel.durum="empty"
 
+    
     

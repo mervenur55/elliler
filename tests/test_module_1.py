@@ -1,6 +1,6 @@
 import pytest
 from app.modules.module_1.base import TemelParsel
-from app.modules.module_1.implementations import TahilParseli,SebzeParseli,MeyveBahcesi
+from app.modules.module_1.implementations import TahilParseli,SebzeParseli,MeyveBahcesi,ParselServisi
 from app.modules.module_1.repository import ParselDeposu
 def tahil_olustur():
     return TahilParseli("P001", "Kuzey Tarlası", 10, "Killi", "Buğday", 300)
@@ -118,3 +118,39 @@ def test_depo_parsel_olmayan_nesneyi_reddeder():
     depo=ParselDeposu()
     with pytest.raises(ValueError,match="Yalnızca parsel"):
         depo.ekle("P001")
+def test_servis_parsel_ekler_ve_getirir():
+    servis=ParselServisi(ParselDeposu())
+    parsel=tahil_olustur()
+    servis.parsel_ekle(parsel)
+    assert servis.parsel_getir("P001") is parsel
+def test_servis_durumu_sirasiyla_gunceller():
+    servis = ParselServisi(ParselDeposu())
+    parsel = tahil_olustur()
+    servis.parsel_ekle(parsel)
+    servis.urun_ek("P001", "Buğday")
+    assert parsel.durum == "ekili"
+
+    servis.durum_guncelle("P001","buyuyor")
+    assert parsel.durum =="buyuyor"
+    servis.durum_guncelle("P001","hasada_hazir")
+    assert parsel.durum=="hasada_hazir"
+def test_servis_bos_parselin_asama_atlamasini_reddeder():
+    servis = ParselServisi(ParselDeposu())
+    parsel = tahil_olustur()
+    servis.parsel_ekle(parsel)
+
+    with pytest.raises(ValueError,match="Geçersiz durum geçişi"):
+        servis.durum_guncelle("P001","hasada_hazir")
+    assert parsel.durum=="empty"
+def test_servis_hasat_sonrasi_parseli_bosaltir():
+    servis = ParselServisi(ParselDeposu())
+    parsel = tahil_olustur()
+    servis.parsel_ekle(parsel)
+    servis.urun_ek("P001", "Buğday")
+    servis.durum_guncelle("P001", "buyuyor")
+    servis.durum_guncelle("P001", "hasada_hazir")
+
+    servis.parseli_bosalt("P001")
+
+    assert parsel.durum == "empty"
+    assert parsel.urun_adi is None
