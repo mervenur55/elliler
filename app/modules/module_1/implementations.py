@@ -97,6 +97,23 @@ class ParselServisi:
             raise ValueError("Yalnızca hasada hazır parsel boşaltılabilir.")
         parsel.urun_adi=None
         parsel.durum="empty"
+    def urune_gore_listele(self,urun_adi):
+        return [
+            parsel
+            for parsel in self._depo.tumunu_getir()
+            if parsel.urun_adi == urun_adi
+        ]
+    def toplam_ekili_alan(self):
+        return sum(
+            parsel.alan_dekar
+            for parsel in self._depo.tumunu_getir()
+            if parsel.durum != "empty"
+        )
+    def hasada_hazir_parselleri_listele(self):
+        return self._depo.duruma_gore_filtrele("hasada_hazir")
+    
+
+        
 
     
     

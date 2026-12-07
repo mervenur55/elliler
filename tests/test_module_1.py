@@ -154,3 +154,45 @@ def test_servis_hasat_sonrasi_parseli_bosaltir():
 
     assert parsel.durum == "empty"
     assert parsel.urun_adi is None
+def test_servis_urune_gore_parselleri_listeler():
+    servis=ParselServisi(ParselDeposu())
+    tahil=tahil_olustur()
+    servis.parsel_ekle(tahil)
+    servis.parsel_ekle(sebze_olustur())
+    servis.urun_ek("P001","Buğday")
+    assert servis.urune_gore_listele("Buğday") == [tahil]
+    assert servis.urune_gore_listele("Arpa") == []
+def test_servis_toplam_ekili_alani_hesaplar():
+    servis = ParselServisi(ParselDeposu())
+    servis.parsel_ekle(tahil_olustur())
+    servis.parsel_ekle(sebze_olustur())
+    assert servis.toplam_ekili_alan() == 0
+
+    servis.urun_ek("P001", "Buğday")
+    servis.durum_guncelle("P001", "buyuyor")
+    servis.urun_ek("P002", "Domates")
+
+    assert servis.toplam_ekili_alan() == 18
+def test_servis_bosaltilan_parsel_ekili_alana_girmez():
+    servis = ParselServisi(ParselDeposu())
+    servis.parsel_ekle(tahil_olustur())
+    servis.urun_ek("P001", "Buğday")
+    servis.durum_guncelle("P001", "buyuyor")
+    servis.durum_guncelle("P001", "hasada_hazir")
+    assert servis.toplam_ekili_alan() == 10
+
+    servis.parseli_bosalt("P001")
+
+    assert servis.toplam_ekili_alan() == 0
+def test_servis_yalnizca_hasada_hazir_parselleri_listeler():
+    servis = ParselServisi(ParselDeposu())
+    tahil = tahil_olustur()
+    servis.parsel_ekle(tahil)
+    servis.parsel_ekle(sebze_olustur())
+    servis.urun_ek("P001", "Buğday")
+    servis.durum_guncelle("P001", "buyuyor")
+    assert servis.hasada_hazir_parselleri_listele() == []
+
+    servis.durum_guncelle("P001", "hasada_hazir")
+
+    assert servis.hasada_hazir_parselleri_listele() == [tahil]
