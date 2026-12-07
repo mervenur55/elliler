@@ -1,6 +1,6 @@
 # app/modules/module_3/implementations.py
 from app.modules.module_3.base import HasatTemel
-
+from app.modules.module_3.repository import HasatRepository
 
 #tahıl ürünlerini hasat bilgilerini yönetir
 class TahilHasadi(HasatTemel):
@@ -133,6 +133,126 @@ class MeyveHasadi(HasatTemel):
         if not 0 < alt_sinir <= ust_sinir:
             raise ValueError('geçersiz kalibre aralığı.')
         return alt_sinir <= self.kalibre <= ust_sinir
+
+#hasat işlemlerini ve iş kurallarını yönetir.
+class HasatServisi:
+    #servis için repository(hasat veri deposu) nesnesini tanımlar.
+    def __init__(self,repository):
+        if not isinstance(repository,HasatRepository):
+            raise TypeError('geçerli bir hasat veri deposu girilmelidir.')
+
+        self.__repository=repository
+
+    #kullanılan veri deposunu döndürür
+    @property
+    def repository(self):
+        return self.__repository
+
+    #yeni bir tahıl hasadı oluşturur.
+    def tahil_olustur(self,hasat_id,parsel_id,urun_adi,miktar_kg,kalite,nem_orani):
+        hasat = TahilHasadi(hasat_id, parsel_id, urun_adi, miktar_kg, kalite, nem_orani)
+        self.__repository.ekle(hasat)
+        return hasat
+
+
+    #yeni bir sebze hasadı oluşturur.
+    def sebze_olustur(self,hasat_id,parsel_id,urun_adi,miktar_kg,kalite,raf_omru):
+        hasat = SebzeHasadi(hasat_id,parsel_id,urun_adi,miktar_kg,kalite,raf_omru)
+        self.__repository.ekle(hasat)
+        return hasat
+
+    #yeni bir meyve hasadı oluşturur
+    def meyve_olustur(self,hasat_id,parsel_id,urun_adi,miktar_kg,kalite,kalibre):
+        hasat=MeyveHasadi(hasat_id,parsel_id,urun_adi,miktar_kg,kalite,kalibre)
+        self.__repository.ekle(hasat)
+        return hasat
+
+    #hasat numarasına göre kayıt bilgilerini getirir
+    def hasat_getir(self,hasat_id):
+        return self.__repository.id_ile_bul(hasat_id)
+
+    #belirtilen parsele ait hasat kayıtlarını getirir.
+    def parsel_hasatlari(self,parsel_id):
+        return self.__repository.parsele_gore_filtrele(parsel_id)
+
+    #belirtilen parsele ait toplam hast miktarını hesaplar
+    def parsel_toplam_hasat(self,parsel_id):
+        kayitlar = self.parsel_hasatlari(parsel_id)
+        toplam=0
+        for hasat in kayitlar:
+            toplam+= hasat.miktar_kg
+        return toplam
+    
+    #hasatın güncel dururmunu getirir.
+    def hasat_durumu(self,hasat_id):
+        hasat=self.hasat_getir(hasat_id)
+        return hasat.durum
+
+    #hasadın depoya uygun olup olmadığını kontrol eder.
+    def depolanabilir_mi(self,hasat_id):
+        hasat =self.hasat_getir(hasat_id)
+        return hasat.durum == 'recorded'
+
+    #hasadı depoya alır.
+    def depoya_al(self,hasat_id):
+        hasat= self.hasat_getir(hasat_id)
+
+        if not self.depolanabilir_mi(hasat_id):
+            raise ValueError('sadece kaydedilmiş hasatlar depolanabilir.')
+
+        hasat.durum='stored'
+        self.__repository.guncelle(hasat)
+        return hasat
+    #hasadın bozulmuş olup olmadığını kontrol eder.
+    def bozulabilir_mi(self,hasat_id):
+        hasat=self.hasat_getir(hasat_id)
+        return hasat.durum in ('recorded','stored')
+
+    #hasadı bozulmuş olarak işaretler
+    def bozulmus_isaretle(self,hasat_id):
+        hasat=self.hasat_getir(hasat_id)
+    
+        if not self.bozulabilir_mi(hasat_id):
+            raise ValueError('bu hasat bozulmuş olarak işaretlenmez.')
+        hasat.durum='spoiled'
+        self.__repository.guncelle(hasat)
+        return hasat
+
+    #depolanmış hasadın satışa uygun olup olmadığını kontrol eder.
+    def satilabilir_mi(self,hasat_id):
+        hasat= self.hasat_getir(hasat_id)
+        return hasat.durum =='stored'
+
+    #hasadı satılmış olarak işaretler.
+    def satis_yap(self,hasat_id):
+        hasat= self.hasat_getir(hasat_id)
+
+        if not self.satilabilir_mi(hasat_id):
+            raise ValueError('sadece depolanmış hasatlar satılabilir.')
+
+
+        hasat.durum='sold'
+        self.__repository.guncelle(hasat)
+        return hasat
+
+
+    #depoda bulunan hasatları listeler
+    def depodaki_hasatlar(self):
+        return self.__repository.duruma_gore_filtrele('stored')
+
+    #bozulmuş hasatları listeler
+    def bozulmus_hasatlar(self):
+        return self.__repository.duruma_gore_filtrele('spoiled')
+
+    #satılmış hasatları listeler
+    def satilmis_hasatlar(self):
+        return self.__repository.duruma_gore_filtrele('sold')
+
+        
+    
+
+
+    
 
     
 
