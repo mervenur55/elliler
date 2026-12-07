@@ -1,0 +1,126 @@
+import unittest
+
+from app.modules.module_3.base import HasatTemel
+from app.modules.module_3.implementations import TahilHasadi, SebzeHasadi, MeyveHasadi, HasatServisi
+from app.modules.module_3.repository import HasatRepository
+
+#hasat sınıflarının özelliklerini ve doğrulamalarını test eder.
+class HasatTestleri(unittest.TestCase):
+
+    #Tahıl hasadının doğru oluşturduğunu kontrol eder.
+    def test_tahil_hasadi(self):
+        hasat=TahilHasadi(1,1,'buğday',500,'A',12)
+        self.assertEqual(hasat.hasat_id,1)
+        self.assertEqual(hasat.parsel_id,1)
+        self.assertEqual(hasat.urun_adi,'buğday')
+        self.assertEqual(hasat.miktar_kg,500)
+        self.assertEqual(hasat.kalite,'A')
+        self.assertEqual(hasat.nem_orani,12)
+        self.assertEqual(hasat.durum,'recorded')
+
+    #sebze hasadının özelliklerini kontrol eder
+    def test_sebze_hasadi(self):
+        hasat=SebzeHasadi(2,1,'domates',300,'B',10)
+        self.assertEqual(hasat.urun_adi,'domates')
+        self.assertEqual(hasat.raf_omru,10)
+        self.assertEqual(hasat.miktar_kg,300)
+
+    #meyve hasadının özelliklerini kontrol eder
+    def test_meyve_hasadi(self):
+        hasat=MeyveHasadi(3,2,'elma',250,'A',80)
+        self.assertEqual(hasat.urun_adi,'elma')
+        self.assertEqual(hasat.kalibre,80)
+        self.assertEqual(hasat.miktar_kg,250)
+
+    #negatif hasat miktarının redddedildiğini kontrol eder.
+    def test_gecersiz_miktar(self):
+        with self.assertRaises(ValueError):
+            TahilHasadi(1,1,'buğday',-500,'A',12)
+
+    #geçersiz kalite seviyesini kontrol eder.
+    def test_gecersiz_kalite(self):
+        with self.assertRaises(ValueError):
+            TahilHasadi(1,1,'buğday',500,'D',12)
+
+    #geçersiz nem oranını kontrol eder.
+    def test_gecersiz_nem(self):
+        with self.assertRaises(ValueError):
+            TahilHasadi(1,1,'buğday',500,'A',120)
+
+    #negatif raf ömrünün reddedildiğini kontrol eder.
+    def test_gecersiz_raf_omru(self):
+        with self.assertRaises(ValueError):
+            SebzeHasadi(2,1,'domates',300,'B',-5)
+
+    #geçersiz kalibre değerini kontrol eder
+    def test_gecersiz_kalibre(self):
+        with self.assertRaises(ValueError):
+            MeyveHasadi(3,2,'elma',250,'A',0)
+
+    #kilogramdan tona dönüşümü kontrol eder.
+    def test_ton_donusumu(self):
+        self.assertEqual(HasatTemel.tona_donustur(2500),2.5)
+
+    #hasat veriminin doğru hesaplandığını kontrol eder
+    def test_verim_hesaplama(self):
+        self.assertEqual(HasatTemel.verim_hesapla(500,10),50)
+
+#repository  test eder
+class RepositoryTestleri(unittest.TestCase):
+
+    #her test öncesinde yeni repository oluşturur
+    def setUp(self):
+       self.repo=HasatRepository()
+       self.h1=TahilHasadi(1,1,'buğday',500,'A',12)
+       self.h2=SebzeHasadi(2,1,'domates',300,'B',10)
+       self.repo.ekle(self.h1)
+       self.repo.ekle(self.h2)
+
+    #kayıt ekleme işlemini kontrol eder.
+    def test_kayit_ekleme(self):
+        self.assertEqual(self.repo.kayit_sayisi(),2)
+        self.assertTrue(self.repo.kayit_var_mi(1))
+
+    #ID ile kayıt bulmayı kontrol eder
+    def test_id_ile_bulma(self):
+        sonuc=self.repo.id_ile_bul(1)
+        self.assertIs(sonuc,self.h1)
+
+    # kayıt silme işlemini kontrol eder.
+    def test_kayit_silme(self):
+        self.repo.sil(1)
+        self.assertEqual(self.repo.kayit_sayisi(),1)
+        self.assertFalse(self.repo.kayit_var_mi(1))
+
+    #aynı id ile tekrar kayıt eklenmesini kontrol eder.
+    def test_tekrar_kayit(self):
+        with self.assertRaises(ValueError):
+            self.repo.ekle(self.h1)
+
+    #olmayan bir kaydın aramasını kontrol eder.
+    def test_olmayan_kayit(self):
+        with self.assertRaises(KeyError):
+            self.repo.id_ile_bul(99)
+
+    #ürün adına göre filtrelemeyi kontrol eder.
+    def test_urun_filtreleme(self):
+        sonuc=self.repo.urune_gore_filtrele('buğday')
+        self.assertEqual(len(sonuc),1)
+        self.assertIs(sonuc[0],self.h1)
+
+    #duruma göre filtrelemeyi kontrol eder
+    def test_durum_filtreleme(self):
+        self.h1.durum ='stored'
+        self.repo.guncelle(self.h1)
+        sonuc=self.repo.duruma_gore_filtrele('stored')
+        self.assertEqual(len(sonuc),1)
+        self.assertIs(sonuc[0],self.h1)
+
+    #kaliteye göre giltrelemeyi kontrol eder.
+    def test_kalite_filtreleme(self):
+        sonuc = self.repo.kaliteye_gore_filtrele('A')
+        self.assertEqual(len(sonuc),1)
+        self.assertIs(sonuc[0],self.h1)
+
+
+
