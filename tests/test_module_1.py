@@ -196,3 +196,53 @@ def test_servis_yalnizca_hasada_hazir_parselleri_listeler():
     servis.durum_guncelle("P001", "hasada_hazir")
 
     assert servis.hasada_hazir_parselleri_listele() == [tahil]
+def test_hasat_kaydi_olusturulunca_parsel_bosalir():
+    servis = ParselServisi(ParselDeposu())
+    parsel = tahil_olustur()
+    servis.parsel_ekle(parsel)
+    servis.urun_ek("P001", "Buğday")
+    servis.durum_guncelle("P001", "buyuyor")
+    servis.durum_guncelle("P001", "hasada_hazir")
+
+    def hasat_kaydet(parsel_no, urun_adi):
+        return {"parsel_no": parsel_no, "urun_adi": urun_adi}
+
+    kayit = servis.hasadi_tamamla("P001", hasat_kaydet)
+
+    assert kayit == {"parsel_no": "P001", "urun_adi": "Buğday"}
+    assert parsel.durum == "empty"
+    assert parsel.urun_adi is None
+
+
+def test_hasat_kaydi_basarisizsa_parsel_bosalmaz():
+    servis = ParselServisi(ParselDeposu())
+    parsel = tahil_olustur()
+    servis.parsel_ekle(parsel)
+    servis.urun_ek("P001", "Buğday")
+    servis.durum_guncelle("P001", "buyuyor")
+    servis.durum_guncelle("P001", "hasada_hazir")
+
+    def hasat_kaydet(parsel_no, urun_adi):
+        raise ValueError("Hasat kaydı oluşturulamadı.")
+
+    with pytest.raises(ValueError, match="Hasat kaydı oluşturulamadı"):
+        servis.hasadi_tamamla("P001", hasat_kaydet)
+
+    assert parsel.durum == "hasada_hazir"
+    assert parsel.urun_adi == "Buğday"
+
+
+def test_hazir_olmayan_parsel_icin_hasat_kaydi_cagrilmaz():
+    servis = ParselServisi(ParselDeposu())
+    parsel = tahil_olustur()
+    servis.parsel_ekle(parsel)
+    servis.urun_ek("P001", "Buğday")
+
+    def hasat_kaydet(parsel_no, urun_adi):
+        pytest.fail("Hasada hazır olmayan parsel için kayıt çağrıldı.")
+
+    with pytest.raises(ValueError, match="Yalnızca hasada hazır"):
+        servis.hasadi_tamamla("P001", hasat_kaydet)
+
+    assert parsel.durum == "ekili"
+    assert parsel.urun_adi == "Buğday"
