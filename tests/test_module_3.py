@@ -123,4 +123,67 @@ class RepositoryTestleri(unittest.TestCase):
         self.assertIs(sonuc[0],self.h1)
 
 
+#Hasat servisinin iş kurlallarını test eder.
+class HasatServisiTestleri(unittest.TestCase):
+
+    #her test öncesinde yeni servis oluşturur.
+    def setUp(self):
+        self.repo=HasatRepository()
+        self.servis = HasatServisi(self.repo)
+        self.h1 = self.servis.tahil_olustur(1,1,'buğday',500,'A',12)
+        self.h2=self.servis.sebze_olustur(2,1,'domates',300,'B',10)
+        self.h3=self.servis.meyve_olustur(3,2,'elma',250,'A',80)
+
+
+    #hasat kayıtlarının oluşturulmasını kontrol eder.
+    def test_hasat_olusturma(self):
+        self.assertEqual(self.repo.kayit_sayisi(),3)
+        self.assertIs(self.servis.hasat_getir(1),self.h1)
+
+    #hasadın depoya alınmasını kontrol eder.
+    def test_depoya_alma(self):
+        self.servis.depoya_al(1)
+        self.assertEqual(self.h1.durum,'stored')
+
+    #depodaki toplam miktarı kontrol eder.
+    def test_toplam_stok(self):
+        self.servis.depoya_al(1)
+        self.servis.depoya_al(3)
+        self.assertEqual(self.servis.toplam_stok(),750)
+
+    #bozulmuş hasadın stoktan düşmesini kontrol eder.
+    def test_bozulma_durumu(self):
+        self.servis.depoya_al(1)
+        self.servis.bozulmus_isaretle(1)
+        self.assertEqual(self.h1.durum,'spoiled')
+        self.assertEqual(self.servis.toplam_stok(),0)
+        self.assertEqual(self.servis.toplam_bozulan_miktar(),500)
+
+    #bozulmuş ürünün tekrar depolanmasını engeller.
+    def test_bozulan_urun_depolama(self):
+        self.servis.bozulmus_isaretle(2)
+        with self.assertRaises(ValueError):
+            self.servis.depoya_al(2)
+
+
+    #satış sonrasında stok miktarını kontrol eder.
+    def test_satis_yapma(self):
+        self.servis.depoya_al(1)
+        self.servis.satis_yap(1)
+        self.assertEqual(self.h1.durum,'sold')
+        self.assertEqual(self.servis.toplam_stok(),0)
+        self.assertEqual(self.servis.toplam_satilan_miktar(),500)
+
+    #parselin toplam hasat miktarını kontrol eder.
+    def test_parsel_toplam_hasast(self):
+        self.assertEqual(self.servis.parsel_toplam_hasat(1),800)
+
+    #parselin verim reporunu kontrol eder.
+    def test_parsel_verim_raporu(self):
+        rapor= self.servis.parsel_verim_raporu(1,10)
+        self.assertEqual(rapor['verim'],80)
+        self.assertEqual(rapor['hasat_sayisi'],2)
+        self.assertEqual(rapor['toplam_hasat_kg'],800)
+
+
 
