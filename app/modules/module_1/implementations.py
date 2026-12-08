@@ -111,7 +111,14 @@ class ParselServisi:
         )
     def hasada_hazir_parselleri_listele(self):
         return self._depo.duruma_gore_filtrele("hasada_hazir")
-    
+    def hasadi_tamamla(self, parsel_no, hasat_kaydet):
+        parsel = self.parsel_getir(parsel_no)
+        if parsel.durum != "hasada_hazir":
+            raise ValueError("Yalnızca hasada hazır parselin hasadı kaydedilebilir.")
+
+        hasat_kaydi = hasat_kaydet(parsel.parsel_no, parsel.urun_adi)
+        self.parseli_bosalt(parsel_no)
+        return hasat_kaydi
 
         
 
