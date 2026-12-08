@@ -16,12 +16,6 @@ class HasatTemel(ABC):
     @property
     def miktar_kg(self):
         return self.__miktar_kg
-    #hasat miktarının pozitif olmasını sağlar
-    @miktar_kg.setter
-    def miktar_kg(self,deger):
-        if deger<=0:
-            raise ValueError('hasat mikatarı pozitif olmalıdır.')
-        self.__miktar_kg=deger
 
     #ürün adı döndürür
     @property

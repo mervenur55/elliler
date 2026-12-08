@@ -76,7 +76,7 @@ class SebzeHasadi(HasatTemel):
         return f'sebze kalitesi:{self.kalite},Raf ömrü: {self.raf_omru} gün'
 
     #geçen gün sayısının geçerliliğini kontrol eder.
-    def gecen_gun_konrolu(self,gecen_gun):
+    def gecen_gun_kontrolu(self,gecen_gun):
         if type(gecen_gun) != int:
             raise TypeError('gün sayısı tam sayı olmalıdır.')
         if gecen_gun<0:
@@ -84,7 +84,7 @@ class SebzeHasadi(HasatTemel):
 
     #kalan tahmini raf ömrünü hesaplar.
     def kalan_raf_omru(self,gecen_gun):
-        self.gecen_gun_konrolu(gecen_gun)
+        self.gecen_gun_kontrolu(gecen_gun)
         return max(0, self.raf_omru - gecen_gun)
 
     #tahmini raf ömrünün bittip bitmediğini kontol eder.
