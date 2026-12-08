@@ -248,6 +248,146 @@ class HasatServisi:
     def satilmis_hasatlar(self):
         return self.__repository.duruma_gore_filtrele('sold')
 
+    #hasat listesindeki toplam ürün miktarını hesaplar
+    @staticmethod
+    def toplam_miktar_hesapla(hasatlar):
+        toplam=0
+        for hasat in hasatlar:
+            toplam += hasat.miktar_kg
+        return toplam
+
+    #depodaki toplam ürün miktarını hesaplar.
+    def toplam_stok(self):
+        hasatlar= self.depodaki_hasatlar()
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #belirli bir ürünün stok miktarını hesaplar.
+    def urun_stok_miktari(self,urun_adi):
+        hasatlar = self.__repository.urune_gore_filtrele(urun_adi)
+        toplam=0
+        for hasat in hasatlar:
+            if hasat.durum =='stored':
+                toplam+= hasat.miktar_kg
+        return toplam
+
+    #kaliteye göre hasatları listeler
+    def kaliteye_gore_hasatlar(self,kalite):
+        return self.__repository.kaliteye_gore_filtrele(kalite)
+
+
+    #belirli kalitedeki depolanmış ürünleri listeler
+    def kaliteye_gore_stok(self,kalite):
+        hasatlar= self.kaliteye_gore_hasatlar(kalite)
+        sonuc =[]
+        for hasat in hasatlar:
+            if hasat.durum == 'stored':
+                sonuc.append(hasat)
+        return sonuc
+
+    #belirli kalitedeki stok miktarını hesaplar
+    def kalite_stok_miktari(self,kalite):
+        hasatlar = self.kaliteye_gore_stok(kalite)
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #bozulmuş ürünlerin toplam miktarını hesaplar.
+    def toplam_bozulan_miktar(self):
+        hasatlar = self.bozulmus_hasatlar()
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #satılmıs ürünlerin toplam miktarını hesaplar
+    def toplam_satilan_miktar(self):
+        hasatlar = self.satilmis_hasatlar()
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #bütün hasatların toplam miktarını hesaplar
+    def genel_hasat_miktari(self):
+        hasatlar = self.__repository.tum_kayitlar()
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #toplam hasat içerisindeki bozulam yüzdesini hesaplar
+    def kayip_orani(self):
+        toplam = self.genel_hasat_miktari()
+        if toplam ==0:
+            return 0
+        bozulan = self.toplam_bozulan_miktar()
+        oran = (bozulan/toplam)*100
+        return round(oran,2)
+
+    #belirli bir parseldeki bozulmuş ürün miktarını hesaplar
+    def parsel_bozulan_miktar(self,parsel_id):
+        hasatlar =self.parsel_hasatlari(parsel_id)
+        toplam=0
+        for hasat in hasatlar:
+            if hasat.durum=='spoiled':
+                toplam+=hasat.miktar_kg
+        return toplam
+
+    #belirli bir parselin kayıp oranını hesaplar
+    def parsel_kayip_orani(self,parsel_id):
+        toplam=self.parsel_toplam_hasat(parsel_id)
+        if toplam ==0:
+            return 0
+        bozulan=self.parsel_bozulan_miktar(parsel_id)
+        return round((bozulan / toplam)*100,2)
+
+    #parselin hasat verimini hesaplar.
+    def parsel_verimi(self,parsel_id,alan):
+        toplam =self.parsel_toplam_hasat(parsel_id)
+        return HasatTemel.verim_hesapla(toplam,alan)
+
+
+    #parselin hasat bilgilernin rapolarlar
+    def parsel_verim_raporu(self,parsel_id,alan):
+        hasatlar= self.parsel_hasatlari(parsel_id)
+        toplam=self.parsel_toplam_hasat(parsel_id)
+        bozulan= self.parsel_bozulan_miktar(parsel_id)
+        rapor={
+            'parsel_id':parsel_id,
+            'alan':alan,
+            'hasat_sayisi':len(hasatlar),
+            'toplam_hasat_kg':toplam,
+            'bozulan_miktar_kg':bozulan,
+            'kayip_orani':self.parsel_kayip_orani(parsel_id),
+            'verim':self.parsel_verimi(parsel_id,alan)
+
+        }
+        return rapor
+
+    #depodaki ürünleri isimlerine göre gruplandırır.
+    def urun_bazli_stok_raporu(self):
+        rapor={}
+        for hasat in self.depodaki_hasatlar():
+            urun= hasat.urun_adi.casefold()
+            if urun not in rapor:
+                rapor[urun]=0
+            rapor[urun]+=hasat.miktar_kg
+        return rapor
+
+    #depodaki ürünleri kalite seviyelerine göre raporlar.
+    def kalite_bazli_stok_raporu(self):
+        rapor={}
+        for kalite in HasatTemel.kalite_seviyeleri():
+            rapor[kalite] = self.kalite_stok_miktari(kalite)
+        return rapor
+
+    #sistemdeki hasat ve depo bilgilerini raporlar.
+    def genel_depo_raporu(self):
+        rapor={
+            'toplam_kayit':self.__repository.kayit_sayisi(),
+            'toplam_hasat_kg':self.genel_hasat_miktari(),
+            'toplam_stok_kg':self.toplam_stok(),
+            'satilan_miktar_kg':self.toplam_satilan_miktar(),
+            'bozulan_miktar_kg':self.toplam_bozulan_miktar(),
+            'kayip_orani':self.kayip_orani(),
+            'urun_stoklari':self.urun_bazli_stok_raporu(),
+            'kalite_stoklari':self.kalite_bazli_stok_raporu()
+        }
+        return rapor
+
+
+
+
+
         
     
 

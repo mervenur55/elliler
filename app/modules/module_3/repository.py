@@ -100,7 +100,7 @@ class HasatRepository:
         sonuc=[]
         for hasat in self.__kayitlar.values():
             if hasat.durum==durum:
-                sonuc.append(durum)
+                sonuc.append(hasat)
         return sonuc
 
     #hasat kalitesine göre kayıtları filtreler.
