@@ -384,6 +384,66 @@ class HasatServisi:
         }
         return rapor
 
+    #depo kapasitesinin geçerliliğini kontrol eder.
+    @staticmethod
+    def kapasite_kontrolu(kapasite):
+        if type(kapasite) not in (int,float):
+            raise TypeError('kapasite sayısal olmalıdır.')
+        if kapasite <=0:
+            raise ValueError('kapasite pozitif olmalıdır.')
+
+    #depoda kalan boş alanı hesaplar.
+    def bos_depo_kapasitesi(self,kapasite):
+        self.kapasite_kontrolu(kapasite)
+        stok=self.toplam_stok()
+        kalan=kapasite-stok
+        return max(0,kalan)
+
+    #deponun doluluk yüzdesini hesaplar.
+    def depo_doluluk_orani(self,kapasite):
+        self.kapasite_kontrolu(kapasite)
+        stok=self.toplam_stok()
+        oran= (stok/kapasite)*100
+        return round(oran,2)
+
+    #deponun dolu olup olmadığını kontrol eder.
+    def depo_dolu_mu(self,kapasite):
+        self.kapasite_kontrolu(kapasite)
+        return self.toplam_stok() >= kapasite
+
+    #hasadın depoya sığıp sığmayacağını kontrol eder.
+    def depoya_sigar_mi(self,hasat_id,kapasite):
+        hasat=self.hasat_getir(hasat_id)
+        kalan =self.bos_depo_kapasitesi(kapasite)
+        return hasat.miktar_kg <= kalan
+
+
+    #kapasiteyi kontrol ederek depoya alır.
+    def kapasiteli_depolama(self,hasat_id,kapasite):
+        if not self.depolanabilir_mi(hasat_id):
+            raise ValueError('Hasat depolanabilir durumda değil.')
+
+        if not self.depoya_sigar_mi(hasat_id,kapasite):
+            raise ValueError('depoda yeterli boş alan yok')
+
+        return self.depoya_al(hasat_id)
+
+    #Depo kapasitesi hakkında rapor oluşturur.
+    def depo_kapasite_raporu(self,kapasite):
+        self.kapasite_kontrolu(kapasite)
+
+        rapor={
+            'toplam_kapasite':kapasite,
+            'mevcut_stok':self.toplam_stok(),
+            'bos_kapasite':self.bos_depo_kapasitesi(kapasite),
+            'doluluk_orani':self.depo_doluluk_orani(kapasite),
+            'depo_dolu_mu':self.depo_dolu_mu(kapasite)
+        }
+        return rapor
+    
+
+    
+
 
 
 
