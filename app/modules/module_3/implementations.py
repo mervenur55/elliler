@@ -76,7 +76,7 @@ class SebzeHasadi(HasatTemel):
         return f'sebze kalitesi:{self.kalite},Raf ömrü: {self.raf_omru} gün'
 
     #geçen gün sayısının geçerliliğini kontrol eder.
-    def gecen_gun_konrolu(self,gecen_gun):
+    def gecen_gun_kontrolu(self,gecen_gun):
         if type(gecen_gun) != int:
             raise TypeError('gün sayısı tam sayı olmalıdır.')
         if gecen_gun<0:
@@ -84,7 +84,7 @@ class SebzeHasadi(HasatTemel):
 
     #kalan tahmini raf ömrünü hesaplar.
     def kalan_raf_omru(self,gecen_gun):
-        self.gecen_gun_konrolu(gecen_gun)
+        self.gecen_gun_kontrolu(gecen_gun)
         return max(0, self.raf_omru - gecen_gun)
 
     #tahmini raf ömrünün bittip bitmediğini kontol eder.
@@ -383,6 +383,96 @@ class HasatServisi:
             'kalite_stoklari':self.kalite_bazli_stok_raporu()
         }
         return rapor
+
+    #depo kapasitesinin geçerliliğini kontrol eder.
+    @staticmethod
+    def kapasite_kontrolu(kapasite):
+        if type(kapasite) not in (int,float):
+            raise TypeError('kapasite sayısal olmalıdır.')
+        if kapasite <=0:
+            raise ValueError('kapasite pozitif olmalıdır.')
+
+    #depoda kalan boş alanı hesaplar.
+    def bos_depo_kapasitesi(self,kapasite):
+        self.kapasite_kontrolu(kapasite)
+        stok=self.toplam_stok()
+        kalan=kapasite-stok
+        return max(0,kalan)
+
+    #deponun doluluk yüzdesini hesaplar.
+    def depo_doluluk_orani(self,kapasite):
+        self.kapasite_kontrolu(kapasite)
+        stok=self.toplam_stok()
+        oran= (stok/kapasite)*100
+        return round(oran,2)
+
+    #deponun dolu olup olmadığını kontrol eder.
+    def depo_dolu_mu(self,kapasite):
+        self.kapasite_kontrolu(kapasite)
+        return self.toplam_stok() >= kapasite
+
+    #hasadın depoya sığıp sığmayacağını kontrol eder.
+    def depoya_sigar_mi(self,hasat_id,kapasite):
+        hasat=self.hasat_getir(hasat_id)
+        kalan =self.bos_depo_kapasitesi(kapasite)
+        return hasat.miktar_kg <= kalan
+
+
+    #kapasiteyi kontrol ederek depoya alır.
+    def kapasiteli_depolama(self,hasat_id,kapasite):
+        if not self.depolanabilir_mi(hasat_id):
+            raise ValueError('Hasat depolanabilir durumda değil.')
+
+        if not self.depoya_sigar_mi(hasat_id,kapasite):
+            raise ValueError('depoda yeterli boş alan yok')
+
+        return self.depoya_al(hasat_id)
+
+    #Depo kapasitesi hakkında rapor oluşturur.
+    def depo_kapasite_raporu(self,kapasite):
+        self.kapasite_kontrolu(kapasite)
+
+        rapor={
+            'toplam_kapasite':kapasite,
+            'mevcut_stok':self.toplam_stok(),
+            'bos_kapasite':self.bos_depo_kapasitesi(kapasite),
+            'doluluk_orani':self.depo_doluluk_orani(kapasite),
+            'depo_dolu_mu':self.depo_dolu_mu(kapasite)
+        }
+        return rapor
+
+    #belirli bir tarihteki hasat miktarını hesaplar.
+    def gunluk_hasat_miktari(self,tarih):
+        hasatlar =self.__repository.tarihe_gor_filtrele(tarih)
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #tarih aralığındaki toplam hasat miktarını hesaplar.
+    def donemsel_hasat_miktari(self,baslangic,bitis):
+        hasatlar = self.__repository.tarih_araligina_gore_filtrele(baslangic,bitis)
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #belirli bir aydaki toplam hasat miktarını hesaplar.
+    def aylik_hasat_miktari(self,yil,ay):
+        hasatlar =self.__repository.aya_gore_filtrele(yil,ay)
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #Aylık hasat raporunu oluşturur.
+    def aylik_hasat_raporu(self,yil,ay):
+        hasatlar = self.__repository.aya_gore_filtrele(yil,ay)
+        toplam= self.toplam_miktar_hesapla(hasatlar)
+        rapor ={
+            'yil':yil,
+            'ay':ay,
+            'hasat_sayisi':len(hasatlar),
+            'toplam_hasat_kg':toplam,
+            'ortalama_hasat_kg':0
+        }
+        if len(hasatlar) >0:
+            rapor['ortalama_hasat_kg'] =round(toplam/len(hasatlar),2)
+        return rapor
+    
+
+    
 
 
 

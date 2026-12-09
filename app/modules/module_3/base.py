@@ -1,5 +1,6 @@
 # app/modules/module_3/base.py
 from abc import ABC, abstractmethod
+from datetime import date
 
 class HasatTemel(ABC):
     GECERLİ_KALİTELER=('A','B','C')
@@ -11,17 +12,12 @@ class HasatTemel(ABC):
         self.kalite=kalite
         self.durum=durum
         self.miktar_kg=miktar_kg
+        self.hasat_tarihi=date.today()
 
     #hasat miktarını döndürür
     @property
     def miktar_kg(self):
         return self.__miktar_kg
-    #hasat miktarının pozitif olmasını sağlar
-    @miktar_kg.setter
-    def miktar_kg(self,deger):
-        if deger<=0:
-            raise ValueError('hasat mikatarı pozitif olmalıdır.')
-        self.__miktar_kg=deger
 
     #ürün adı döndürür
     @property
@@ -127,6 +123,35 @@ class HasatTemel(ABC):
         if miktar <0:
             raise ValueError('miktar negatif olamaz')
         return miktar/alan
+
+    #hasat tarihini döndürür.
+    @property
+    def hasat_tarihi(self):
+        return self.__hasat_tarihi
+
+    #hasat tarihinin geçerliliğini kontrol eder.
+    @hasat_tarihi.setter
+    def hasat_tarihi(self,deger):
+        if type(deger) is not date:
+            raise TypeError('Hasat tarihi date türünde olmalıdır.')
+        if deger > date.today():
+            raise ValueError('Hasat tarihi gelcekte olamaz.')
+        self.__hasat_tarihi =deger
+
+
+    #hasattan itibaren geçen gün sayısını hesaplar.
+    def hasattan_gecen_gun(self):
+        fark= date.today() - self.hasat_tarihi
+        return fark.days
+
+    #hasadın hangi ayda yapılduğını döndürür.
+    def hasat_ayi(self):
+        return self.hasat_tarihi.month
+
+    #hasadın hangi yılda yapıldığını döndürür.
+    def hasat_yili(self):
+        return self.hasat_tarihi.year
+    
 
         
         
