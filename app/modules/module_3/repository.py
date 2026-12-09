@@ -1,4 +1,5 @@
 from app.modules.module_3.base import HasatTemel
+from datetime import date
 
 #hasat kayıtlarının yönetilmesini sağlar.
 class HasatRepository:
@@ -126,6 +127,52 @@ class HasatRepository:
         self.id_ile_bul(hasat_id)
         self.__kayitlar[hasat_id]=hasat
         return hasat
+
+    #tarih değerinin geçerliliğini kontrol eder.
+    @staticmethod
+    def tarih_kontrolu(tarih):
+        if type(tarih) is not date:
+            raise TypeError('tarih date türünden olmalıdır.')
+
+    #belirli bir tarihte yapılan hasatları listeler.
+    def tarihe_gor_filtrele(self,tarih):
+        self.tarih_kontrolu(tarih)
+        sonuc=[]
+        for hasat in self.__kayitlar.values():
+            if hasat.hasat_tarihi == tarih:
+                sonuc.append(hasat)
+        return sonuc
+
+    #ik, tarih arasındaki hasatları listeler.
+    def tarih_araligina_gore_filtrele(self,baslangic,bitis):
+        self.tarih_kontrolu(baslangic)
+        self.tarih_kontrolu(bitis)
+
+        if baslangic > bitis:
+            raise ValueError('başlangıç tarihi bitiş tarihinden sonra olamaz')
+
+        sonuc=[]
+        for hasat in self.__kayitlar.values():
+            if baslangic <=hasat.hasat_tarihi <= bitis:
+                sonuc.append(hasat)
+        return sonuc
+
+    #belirli bir yıl ve aya ait hasatları listeler.
+    def aya_gore_filtrele(self,yil,ay):
+        if type(yil) is not int or type(ay) is not int:
+            raise TypeError('yıl ve ay tam sayı olmalıdır.')
+        if not 1<= ay <=12:
+            raise ValueError(' ay 1 ile 12 arasında olmalıdır.')
+        if not 1<= yil <=9999:
+            raise ValueError('geçersiz yıl.')
+
+        sonuc=[]
+        for hasat in self.__kayitlar.values():
+            if hasat.hasat_yili() == yil and hasat.hasat_ayi() == ay:
+                sonuc.append(hasat)
+        return sonuc
+    
+
     
     
         

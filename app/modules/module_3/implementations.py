@@ -440,6 +440,36 @@ class HasatServisi:
             'depo_dolu_mu':self.depo_dolu_mu(kapasite)
         }
         return rapor
+
+    #belirli bir tarihteki hasat miktarını hesaplar.
+    def gunluk_hasat_miktari(self,tarih):
+        hasatlar =self.__repository.tarihe_gor_filtrele(tarih)
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #tarih aralığındaki toplam hasat miktarını hesaplar.
+    def donemsel_hasat_miktari(self,baslangic,bitis):
+        hasatlar = self.__repository.tarih_araligina_gore_filtrele(baslangic,bitis)
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #belirli bir aydaki toplam hasat miktarını hesaplar.
+    def aylik_hasat_miktari(self,yil,ay):
+        hasatlar =self.__repository.aya_gore_filtrele(yil,ay)
+        return self.toplam_miktar_hesapla(hasatlar)
+
+    #Aylık hasat raporunu oluşturur.
+    def aylik_hasat_raporu(self,yil,ay):
+        hasatlar = self.__repository.aya_gore_filtrele(yil,ay)
+        toplam= self.toplam_miktar_hesapla(hasatlar)
+        rapor ={
+            'yil':yil,
+            'ay':ay,
+            'hasat_sayisi':len(hasatlar),
+            'toplam_hasat_kg':toplam,
+            'ortalama_hasat_kg':0
+        }
+        if len(hasatlar) >0:
+            rapor['ortalama_hasat_kg'] =round(toplam/len(hasatlar),2)
+        return rapor
     
 
     
