@@ -1,5 +1,5 @@
-from .base import TemelParsel
 
+from .base import TemelParsel
 
 # Parselleri bellekte numaralarına göre saklayan depo sınıfı.
 class ParselDeposu:
@@ -65,3 +65,24 @@ class ParselDeposu:
     def numaralari_getir(self):
         return sorted(self._parseller)
     
+    # Parselleri adlarında geçen kelimeye göre arar.
+    def ada_gore_ara(self, parca):
+        if not isinstance(parca, str) or not parca.strip():
+            raise ValueError("Arama metni boş olamaz.")
+
+        parca = parca.strip().casefold().replace("ı", "i").replace("\u0307", "")
+        bulunanlar = []
+
+        for parsel in self._parseller.values():
+            ad = parsel.ad.casefold().replace("ı", "i").replace("\u0307", "")
+
+            if parca in ad:
+                bulunanlar.append(parsel)
+
+        return bulunanlar
+# Depodaki farklı toprak türlerini listeler.
+    def toprak_turlerini_getir(self):
+        turler = set()
+        for parsel in self._parseller.values():
+            turler.add(parsel.toprak_turu)
+        return sorted(turler)

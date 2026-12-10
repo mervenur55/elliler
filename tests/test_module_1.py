@@ -557,3 +557,225 @@ def test_esit_parseller_kumede_tek_sayilir():
 # repr sınıf adını ve numarayı göstermeli.
 def test_repr_sinif_adi_ve_numara():
     assert repr(tahil_olustur()) == "TahilParseli('P001')"
+
+# Tahıl parselinin sözlük bilgilerini kontrol eder.
+def test_tahil_sozluge_cevir():
+    parsel = TahilParseli("P001", "Tarla", 12, "Killi", "Buğday", 400)
+    sozluk = parsel.sozluge_cevir()
+    assert sozluk["tur"] == "TahilParseli"
+    assert sozluk["tahil_turu"] == "Buğday"
+    assert sozluk["dekar_basina_verim_kg"] == 400
+
+
+# Sebze parselinin sözlük bilgilerini kontrol eder.
+def test_sebze_sozluge_cevir():
+    parsel = SebzeParseli("P002", "Bahçe", 5, "Killi", 3, 600)
+    sozluk = parsel.sozluge_cevir()
+    assert sozluk["tur"] == "SebzeParseli"
+    assert sozluk["sulama_araligi_gun"] == 3
+    assert sozluk["dekar_basina_verim_kg"] == 600
+
+
+# Meyve bahçesinin sözlük bilgilerini kontrol eder.
+def test_meyve_sozluge_cevir():
+    parsel = MeyveBahcesi("P003", "Bahçe", 10, "Tınlı", 50, 30)
+    sozluk = parsel.sozluge_cevir()
+    assert sozluk["tur"] == "MeyveBahcesi"
+    assert sozluk["agac_sayisi"] == 50
+    assert sozluk["agac_basina_verim_kg"] == 30
+
+
+# Sera parselinin sözlük bilgilerini kontrol eder.
+def test_sera_sozluge_cevir():
+    parsel = SeraParseli("P004", "Sera", 4, "Tınlı", 25, 800)
+    sozluk = parsel.sozluge_cevir()
+    assert sozluk["tur"] == "SeraParseli"
+    assert sozluk["sera_sicakligi"] == 25
+    assert sozluk["dekar_basina_verim_kg"] == 800
+
+# İki parselin durumunun birlikte ilerlediğini kontrol eder.
+def test_toplu_durum_ilerlet():
+    depo = ParselDeposu()
+    servis = ParselServisi(depo)
+    p1 = tahil_olustur()
+    p2 = sebze_olustur()
+
+    depo.ekle(p1)
+    depo.ekle(p2)
+
+    servis.urun_ek(p1.parsel_no, "Buğday")
+    servis.urun_ek(p2.parsel_no, "Domates")
+
+    servis.toplu_durum_ilerlet([p1.parsel_no, p2.parsel_no])
+
+    assert p1.durum == "buyuyor"
+    assert p2.durum == "buyuyor"
+
+
+# Boş parselin durumunun ilerletilemediğini kontrol eder.
+def test_toplu_durum_ilerlet_hata():
+    depo = ParselDeposu()
+    servis = ParselServisi(depo)
+    parsel = tahil_olustur()
+    depo.ekle(parsel)
+
+    with pytest.raises(ValueError):
+        servis.toplu_durum_ilerlet([parsel.parsel_no])
+# Parsellerin toprak türlerine göre gruplandığını kontrol eder.
+def test_toprak_turune_gore_grupla():
+    depo = ParselDeposu()
+    servis = ParselServisi(depo)
+    p1 = tahil_olustur()
+    p2 = sebze_olustur()
+
+    depo.ekle(p1)
+    depo.ekle(p2)
+
+    gruplar = servis.toprak_turune_gore_grupla()
+
+    assert p1 in gruplar[p1.toprak_turu]
+    assert p2 in gruplar[p2.toprak_turu]
+
+
+# Boş deponun boş sözlük döndürdüğünü kontrol eder.
+def test_bos_depo_gruplama():
+    depo = ParselDeposu()
+    servis = ParselServisi(depo)
+
+    assert servis.toprak_turune_gore_grupla() == {}
+# Parselin adına göre bulunabildiğini kontrol eder.
+def test_ada_gore_ara():
+    depo = ParselDeposu()
+    parsel = tahil_olustur()
+    depo.ekle(parsel)
+    sonuc = depo.ada_gore_ara(parsel.ad)
+    assert parsel in sonuc
+# Büyük ve küçük harf farkının aramayı etkilemediğini kontrol eder.
+def test_ada_gore_ara_buyuk_harf():
+    depo = ParselDeposu()
+    parsel = tahil_olustur()
+    depo.ekle(parsel)
+    assert parsel in depo.ada_gore_ara(parsel.ad.upper())
+# Eşleşmeyen aramanın boş liste döndürdüğünü kontrol eder.
+def test_ada_gore_ara_bulunamadi():
+    depo = ParselDeposu()
+    depo.ekle(tahil_olustur())
+    assert depo.ada_gore_ara("xyz123") == []
+# Geçersiz arama metinlerinde hata verilmesini kontrol eder.
+@pytest.mark.parametrize("parca", ["", "   ", None, 123])
+def test_ada_gore_ara_gecersiz(parca):
+    depo = ParselDeposu()
+    with pytest.raises(ValueError):
+        depo.ada_gore_ara(parca)
+# Toprak türlerinin tekrarsız ve sıralı geldiğini kontrol eder.
+def test_toprak_turlerini_getir():
+    depo = ParselDeposu()
+    p1 = tahil_olustur()
+    p2 = sebze_olustur()
+    depo.ekle(p1)
+    depo.ekle(p2)
+    beklenen = sorted({p1.toprak_turu, p2.toprak_turu})
+    assert depo.toprak_turlerini_getir() == beklenen
+# Boş deponun boş liste döndürdüğünü kontrol eder.
+def test_bos_depo_toprak_turleri():
+    depo = ParselDeposu()
+    assert depo.toprak_turlerini_getir() == []
+# Yeni oluşturulan parselin notlarının boş olduğunu kontrol eder.
+def test_baslangicta_notlar_bos():
+    parsel = tahil_olustur()
+    assert parsel.notlari_getir() == []
+
+
+# Parsele birden fazla not eklenmesini kontrol eder.
+def test_parsele_not_ekle():
+    parsel = tahil_olustur()
+    parsel.not_ekle("Toprak kontrol edildi.")
+    parsel.not_ekle("Gübreleme yapıldı.")
+    assert parsel.notlari_getir() == [
+        "Toprak kontrol edildi.",
+        "Gübreleme yapıldı."
+    ]
+
+
+# Notun başındaki ve sonundaki boşlukların silinmesini kontrol eder.
+def test_not_bosluklarini_temizle():
+    parsel = tahil_olustur()
+    parsel.not_ekle("  Sulama gerekli.  ")
+    assert parsel.notlari_getir() == ["Sulama gerekli."]
+
+
+# Geçersiz notlarda hata verilmesini kontrol eder.
+@pytest.mark.parametrize("metin", ["", "   ", None, 123])
+def test_gecersiz_not_ekle(metin):
+    parsel = tahil_olustur()
+    with pytest.raises(ValueError):
+        parsel.not_ekle(metin)
+
+
+# Not listesinin dışarıdan değiştirilmesini engeller.
+def test_notlar_kapsulleme():
+    parsel = tahil_olustur()
+    parsel.not_ekle("Toprak kontrol edildi.")
+    notlar = parsel.notlari_getir()
+    notlar.clear()
+    assert parsel.notlari_getir() == ["Toprak kontrol edildi."]
+
+
+# Her parselin kendi not listesine sahip olduğunu kontrol eder.
+def test_parsel_notlari_bagimsiz():
+    p1 = tahil_olustur()
+    p2 = sebze_olustur()
+    p1.not_ekle("Sulama gerekli.")
+    assert p2.notlari_getir() == []
+# En yüksek beklenen verime sahip parseli kontrol eder.
+def test_en_verimli_parsel():
+    depo = ParselDeposu()
+    servis = ParselServisi(depo)
+    parsel = tahil_olustur()
+    depo.ekle(parsel)
+    assert servis.en_verimli_parsel() == parsel
+
+
+# İki parselin verim farkını kontrol eder.
+def test_verim_karsilastir():
+    depo = ParselDeposu()
+    servis = ParselServisi(depo)
+    p1 = tahil_olustur()
+    p2 = sebze_olustur()
+    depo.ekle(p1)
+    depo.ekle(p2)
+    sonuc = servis.verim_karsilastir(p1.parsel_no, p2.parsel_no)
+    assert sonuc["verim_farki"] == abs(
+        p1.beklenen_verimi_hesapla() - p2.beklenen_verimi_hesapla()
+    )
+
+
+# Ekili alanın kullanım oranını kontrol eder.
+def test_kullanim_orani():
+    depo = ParselDeposu()
+    servis = ParselServisi(depo)
+    parsel = tahil_olustur()
+    depo.ekle(parsel)
+    servis.urun_ek(parsel.parsel_no, "Buğday")
+    assert servis.kullanim_orani() == 100
+
+
+# Toprak türüne göre verimi kontrol eder.
+def test_toprak_turune_gore_verim():
+    depo = ParselDeposu()
+    servis = ParselServisi(depo)
+    parsel = tahil_olustur()
+    depo.ekle(parsel)
+    assert servis.toprak_turune_gore_verim() == {
+        parsel.toprak_turu: parsel.beklenen_verimi_hesapla()
+    }
+
+
+# Genel istatistik raporunu kontrol eder.
+def test_istatistik_raporu():
+    depo = ParselDeposu()
+    servis = ParselServisi(depo)
+    depo.ekle(tahil_olustur())
+    rapor = servis.istatistik_raporu()
+    assert rapor["toplam_parsel"] == 1
+    assert rapor["bos_parsel"] == 1

@@ -15,6 +15,7 @@ class TemelParsel(ABC):
         self._toprak_turu=toprak_turu
         self._urun_adi=None
         self._durum_gecmisi = []
+        self._notlar = []
         self.durum="empty"
         
     @property
@@ -130,17 +131,16 @@ class TemelParsel(ABC):
     def __repr__(self):
         return f"{type(self).__name__}({self.parsel_no!r})"
 
-    # Parselin ortak bilgilerini sözlük olarak döndürür.
-    def sozluge_cevir(self):
-        return {
-            "parsel_no": self.parsel_no,
-            "ad": self.ad,
-            "alan_dekar": self.alan_dekar,
-            "toprak_turu": self.toprak_turu,
-            "durum": self.durum,
-            "urun_adi": self.urun_adi,
-        }
-    
+# Parsele yeni bir not ekler.
+    def not_ekle(self, metin):
+        if not isinstance(metin, str) or not metin.strip():
+            raise ValueError("Parsel notu boş olamaz.")
+
+        self._notlar.append(metin.strip())
+
+# Parsele eklenen bütün notları döndürür.
+    def notlari_getir(self):
+        return list(self._notlar)
     @abstractmethod
     def ozetle(self):
         pass

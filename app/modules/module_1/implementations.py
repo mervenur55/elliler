@@ -32,6 +32,13 @@ class TahilParseli(TemelParsel):
 # Alanı dekar başına verimle çarpıp beklenen verimi bulur.  
     def beklenen_verimi_hesapla(self):
         return self.alan_dekar*self.dekar_basina_verim_kg
+#Tahıl parselini bilgilerini sözlüğe çevirir.
+    def sozluge_cevir(self):
+        sozluk=super().sozluge_cevir()
+        sozluk["tur"]="TahilParseli"
+        sozluk["tahil_turu"]=self.tahil_turu
+        sozluk["dekar_basina_verim_kg"]=self.dekar_basina_verim_kg
+        return sozluk
 # Sebze ekilen parseli temsil eder.     
 class SebzeParseli(TemelParsel):
 # Parsel bilgilerini üst sınıfa yollar, sulama ve verim bilgisini kaydeder.
@@ -62,6 +69,14 @@ class SebzeParseli(TemelParsel):
 # Alanı dekar başına verimle çarpıp beklenen verimi bulur.    
     def beklenen_verimi_hesapla(self):
         return self.alan_dekar*self.dekar_basina_verim_kg
+#Sebze parselinin bilgilerini sözlüğe çevirir.
+    def sozluge_cevir(self):
+        sozluk=super().sozluge_cevir()
+        sozluk["tur"]="SebzeParseli"
+        sozluk["sulama_araligi_gun"]=self.sulama_araligi_gun
+        sozluk["dekar_basina_verim_kg"]=self.dekar_basina_verim_kg
+        return sozluk
+
 # Meyve bahçesi olan parseli temsil eder.
 class MeyveBahcesi(TemelParsel):
 # Parsel bilgilerini üst sınıfa yollar, ağaç bilgisini kaydeder.
@@ -93,6 +108,13 @@ class MeyveBahcesi(TemelParsel):
 # Ağaç sayısını ağaç başına verimle çarpıp beklenen verimi bulur.
     def beklenen_verimi_hesapla(self):
         return self.agac_sayisi*self.agac_basina_verim_kg
+#Meyve bahçesinin bilgilerinin sözlüğe çevirir.
+    def sozluge_cevir(self):
+       sozluk=super().sozluge_cevir()
+       sozluk["tur"]="MeyveBahcesi"
+       sozluk["agac_sayisi"]=self.agac_sayisi
+       sozluk["agac_basina_verim_kg"]=self.agac_basina_verim_kg
+       return sozluk
 # Sera olan parseli temsil eder.
 class SeraParseli(TemelParsel):
 # Parsel bilgilerini üst sınıfa yollar, sıcaklık ve verim bilgisini kaydeder.
@@ -135,6 +157,13 @@ class SeraParseli(TemelParsel):
 # Alanı dekar başına verimle çarpıp beklenen verimi bulur.
     def beklenen_verimi_hesapla(self):
         return self.alan_dekar * self.dekar_basina_verim_kg
+#Sera parselinin bilgilerini sözlüğe çevirir.
+    def sozluge_cevir(self):
+        sozluk=super().sozluge_cevir()
+        sozluk["tur"]="SeraParseli"
+        sozluk["sera_sicakligi"]=self.sera_sicakligi
+        sozluk["dekar_basina_verim_kg"]=self.dekar_basina_verim_kg
+        return sozluk
 # Parsellerle ilgili işlemleri depo üzerinden yürütür.    
 class ParselServisi:
     SONRAKI_DURUMLAR={ "ekili": "buyuyor" , 
@@ -229,8 +258,122 @@ class ParselServisi:
             if parsel.urun_adi is not None:
                 sayilar[parsel.urun_adi] = sayilar.get(parsel.urun_adi, 0) + 1
         return sayilar 
-
+#Birden fazlaki durumu sıradaki aşamaya geçirir.
         
+    def toplu_durum_ilerlet(self, parsel_nolari):
+        parseller = []
+        for parsel_no in dict.fromkeys(parsel_nolari):
+            parsel = self.parsel_getir(parsel_no)
+            if parsel.durum not in self.SONRAKI_DURUMLAR:
+                raise ValueError("Parselin durumu ilerletilemez.")
+            parseller.append(parsel)
+        for parsel in parseller:
+            yeni_durum = self.SONRAKI_DURUMLAR[parsel.durum]
+            self.durum_guncelle(parsel.parsel_no, yeni_durum)
+        return parseller
+#Parselleri toprak türüne göre gruplandırır.
+    
+    def toprak_turune_gore_grupla(self):
+        gruplar = {}
+
+        for parsel in self._depo.tumunu_getir():
+            toprak = parsel.toprak_turu
+
+            if toprak not in gruplar:
+                gruplar[toprak] = []
+
+            gruplar[toprak].append(parsel)
+
+        return gruplar
+# Beklenen verimi en yüksek olan parseli bulur.
+    def en_verimli_parsel(self):
+        parseller = self._depo.tumunu_getir()
+
+        if not parseller:
+            raise ValueError("Depoda kayıtlı parsel bulunmuyor.")
+
+        en_verimli = parseller[0]
+
+        for parsel in parseller:
+            if parsel.beklenen_verimi_hesapla() > en_verimli.beklenen_verimi_hesapla():
+                en_verimli = parsel
+
+        return en_verimli
+    # İki parselin beklenen verimlerini karşılaştırır.
+    def verim_karsilastir(self, birinci_no, ikinci_no):
+        birinci = self.parsel_getir(birinci_no)
+        ikinci = self.parsel_getir(ikinci_no)
+
+        birinci_verim = birinci.beklenen_verimi_hesapla()
+        ikinci_verim = ikinci.beklenen_verimi_hesapla()
+
+        if birinci_verim > ikinci_verim:
+            sonuc = birinci.ad
+        elif ikinci_verim > birinci_verim:
+            sonuc = ikinci.ad
+        else:
+            sonuc = "Eşit"
+
+        return {
+            "birinci_verim": birinci_verim,
+            "ikinci_verim": ikinci_verim,
+            "verim_farki": abs(birinci_verim - ikinci_verim),
+            "sonuc": sonuc
+        }
+    # Parsellerin kullanım oranını yüzde olarak hesaplar.
+    def kullanim_orani(self):
+        toplam_alan = 0
+        ekili_alan = 0
+
+        for parsel in self._depo.tumunu_getir():
+            toplam_alan += parsel.alan_dekar
+
+            if parsel.durum != "empty":
+                ekili_alan += parsel.alan_dekar
+
+        if toplam_alan == 0:
+            return 0
+
+        return round(ekili_alan / toplam_alan * 100, 2)
+    # Toprak türlerine göre toplam beklenen verimi hesaplar.
+    def toprak_turune_gore_verim(self):
+        verimler = {}
+
+        for parsel in self._depo.tumunu_getir():
+            toprak = parsel.toprak_turu
+            verim = parsel.beklenen_verimi_hesapla()
+
+            if toprak not in verimler:
+                verimler[toprak] = 0
+
+            verimler[toprak] += verim
+
+        return verimler
+        # Parsellerin genel istatistik raporunu oluşturur.
+    def istatistik_raporu(self):
+        parseller = self._depo.tumunu_getir()
+
+        toplam_alan = sum(
+            parsel.alan_dekar for parsel in parseller
+        )
+
+        bos_parsel_sayisi = 0
+
+        for parsel in parseller:
+            if parsel.durum == "empty":
+                bos_parsel_sayisi += 1
+
+        return {
+            "toplam_parsel": len(parseller),
+            "bos_parsel": bos_parsel_sayisi,
+            "ekili_parsel": len(parseller) - bos_parsel_sayisi,
+            "toplam_alan": toplam_alan,
+            "ekili_alan": self.toplam_ekili_alan(),
+            "toplam_verim": self.toplam_beklenen_verim(),
+            "kullanim_orani": self.kullanim_orani(),
+            "durum_sayilari": self.duruma_gore_sayilar(),
+            "toprak_verimleri": self.toprak_turune_gore_verim()
+        }
 
     
     
