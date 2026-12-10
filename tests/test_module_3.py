@@ -251,7 +251,7 @@ class HasatTarihiTestleri(unittest.TestCase):
         self.h2.hasat_tarihi = date(2026,11,15)
 
     #Varsayılan hasat tarihini test eder.
-    def tets_varsayılan_tarih(self):
+    def test_varsayılan_tarih(self):
         self.assertEqual(self.h1.hasat_tarihi,date.today())
 
     #gelecekteki tarihlerin reddedilmesini test eder.
@@ -300,6 +300,61 @@ class HasatTarihiTestleri(unittest.TestCase):
         self.assertEqual(rapor['hasat_sayisi'],1)
         self.assertEqual(rapor['toplam_hasat_kg'],300)
         self.assertEqual(rapor['ortalama_hasat_kg'],300)
+
+#sebzelerin raf ömrü işlemlerini test eder.
+class RafOmruTestleri(unittest.TestCase):
+
+    #Testler i.in örnek sebze kaydı
+    def setUp(self):
+        self.repo=HasatRepository()
+        self.servis=HasatServisi(self.repo)
+        self.h1=self.servis.sebze_olustur(1,1,'domates',300,'A',10)
+        self.h2=self.servis.sebze_olustur(2,1,'biber',200,'B',5)
+        self.h3=self.servis.sebze_olustur(3,2,'salatalık',150,'A',15)
+        self.h1.hasat_tarihi = date.today() - timedelta(days=8)
+        self.h2.hasat_tarihi=date.today() -timedelta(days=5)
+        self.servis.depoya_al(1)
+        self.servis.depoya_al(2)
+        self.servis.depoya_al(3)
+
+    #depodaki sebze sayısını kontrol eder.
+    def test_depodaki_sebze(self):
+        self.assertEqual(len(self.servis.depodaki_sebzeler()),3)
+
+    #kalan raf ömrünü kontrol eder.
+    def test_kalan_raf_omru(self):
+        self.assertEqual(self.servis.sebze_kalan_raf_omru(1),2)
+
+    #raf  ömrü dolan sebzeleri kontrol eder.
+    def test_raf_omru_dolan(self):
+        sonuc=self.servis.raf_omru_dolan_sebzeler()
+        self.assertEqual(len(sonuc),1)
+        self.assertIs(sonuc[0],self.h2)
+
+    #riskli sebzeleri kontrol eder.
+    def test_riskli_sebze(self):
+        sonuc=self.servis.riskli_sebzeler()
+        self.assertEqual(len(sonuc),1)
+        self.assertIs(sonuc[0],self.h1)
+
+    #riski sebzelerin miktarını kontrol eder.
+    def test_riskli_miktar(self):
+        self.assertEqual(self.servis.riskli_sebze_miktari(),300)
+
+    #raf ömrü dolan sebzelerin miktarını kontrol eder.
+    def test_raf_omru_dolan_miktar(self):
+        self.assertEqual(self.servis.raf_omru_dolan_miktar(),200)
+
+    #negatif gün sınırını kontrol eder.
+    def test_gecersiz_gun_siniri(self):
+        with self.assertRaises(ValueError):
+            self.servis.riskli_sebzeler(-3)
+
+    #sebze dışındaki hasat türlerini kontrol ederç
+    def test_baska_hasat_turu(self):
+        self.servis.tahil_olustur(4,1,'buğday',500,'A',12)
+        with self.assertRaises(TypeError):
+            self.servis.sebze_kalan_raf_omru(4)
 
 
 
