@@ -135,7 +135,7 @@ class HasatRepository:
             raise TypeError('tarih date türünden olmalıdır.')
 
     #belirli bir tarihte yapılan hasatları listeler.
-    def tarihe_gor_filtrele(self,tarih):
+    def tarihe_gore_filtrele(self,tarih):
         self.tarih_kontrolu(tarih)
         sonuc=[]
         for hasat in self.__kayitlar.values():
