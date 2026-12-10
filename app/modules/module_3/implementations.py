@@ -517,6 +517,57 @@ class HasatServisi:
     def riskli_sebze_miktari(self,gun_siniri=3):
         hasatlar = self.riskli_sebzeler(gun_siniri)
         return self.toplam_miktar_hesapla(hasatlar)
+
+    #ortalama hasat miktarını hesaplar.
+    def ortalama_hasat_miktari(self):
+        hasatlar= self.__repository.tum_kayitlar()
+        if len(hasatlar)==0:
+            return 0
+        toplam=self.toplam_miktar_hesapla(hasatlar)
+        return round (toplam / len(hasatlar),2)
+
+    #en yüksek miktarlı hasat kaydını döndürür.
+    def en_buyuk_hasat(self):
+        hasatlar=self.__repository.miktara_gore_sirala(True)
+        if len (hasatlar) == 0:
+            return None
+        return hasatlar[0]
+
+    #En düşük miktarlı hasat kaydını döndürür.
+    def en_kucuk_hasat(self):
+        hasatlar=self.__repository.miktara_gore_sirala()
+        if len(hasatlar) == 0:
+            return None
+        return hasatlar[0]
+
+    #ürünlere göre toplam hasat miktarını hesaplar.
+    def urun_bazli_hasat_raporu(self):
+        rapor={}
+        for hasat in self.__repository.tum_kayitlar():
+            urun = hasat.urun_adi.casefold()
+            if urun not in rapor:
+                rapor[urun] =0
+            rapor[urun] +=hasat.miktar_kg
+        return rapor
+
+    # Kalite seviyelerine göre toplam hasat miktarını hesaplar.
+    def kalite_bazli_hasat_raporu(self):
+        rapor = {}
+        for kalite in HasatTemel.kalite_seviyeleri():
+            hasatlar = self.kaliteye_gore_hasatlar(kalite)
+            rapor[kalite] = self.toplam_miktar_hesapla(hasatlar)
+        return rapor
+
+    # Her parselin toplam hasat miktarını hesaplar.
+    def parsel_bazli_hasat_raporu(self):
+        rapor = {}
+        for hasat in self.__repository.tum_kayitlar():
+            parsel = hasat.parsel_id
+            if parsel not in rapor:
+                rapor[parsel] = 0
+            rapor[parsel] += hasat.miktar_kg
+        return rapor
+
     
 
     
