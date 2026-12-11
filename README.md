@@ -1,4 +1,4 @@
-# hitit_university_oop_project_template
+# AKILLI TARIM YÖNETİM SİSTEMİ
 Hitit Üniversitesi Bilgisayar Mühendisliği Bölümü Nesne Yönelimli Programlama Dersi Projesi
 
 PROJENİN AMACI
@@ -43,10 +43,7 @@ KULLANILAN NESNE YÖNELİMLİ PROGRAMLAMA KAVRAMLARI
 -hata yönetimi
 
 MODÜLLER ARASI ENTEGRASYON
-## Modüller Arası Entegrasyon
-
 Parsel Yönetimi ve Hasat ve Depo Yönetimi modülleri main.py dosyasında birleştirilmiştir.
-
 Parsel oluşturulduktan sonra ürün ekilir ve parsel hasada hazır duruma getirilir. Parselin beklenen hasat miktarı hesaplanır. Hasat işlemi gerçekleştirildiğinde Hasat modülünde ilgili ürünün kaydı oluşturulur ve parsel boş duruma geçirilir.
 
 İki modül arasındaki parsel kimliği farklılığı sözlük kullanılarak giderilmiştir.
