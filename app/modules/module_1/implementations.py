@@ -108,7 +108,7 @@ class MeyveBahcesi(TemelParsel):
 # Ağaç sayısını ağaç başına verimle çarpıp beklenen verimi bulur.
     def beklenen_verimi_hesapla(self):
         return self.agac_sayisi*self.agac_basina_verim_kg
-#Meyve bahçesinin bilgilerinin sözlüğe çevirir.
+# Meyve bahçesinin bilgilerinin sözlüğe çevirir.
     def sozluge_cevir(self):
        sozluk=super().sozluge_cevir()
        sozluk["tur"]="MeyveBahcesi"
@@ -258,7 +258,7 @@ class ParselServisi:
             if parsel.urun_adi is not None:
                 sayilar[parsel.urun_adi] = sayilar.get(parsel.urun_adi, 0) + 1
         return sayilar 
-#Birden fazlaki durumu sıradaki aşamaya geçirir.
+# Birden fazlaki durumu sıradaki aşamaya geçirir.
         
     def toplu_durum_ilerlet(self, parsel_nolari):
         parseller = []
@@ -271,7 +271,7 @@ class ParselServisi:
             yeni_durum = self.SONRAKI_DURUMLAR[parsel.durum]
             self.durum_guncelle(parsel.parsel_no, yeni_durum)
         return parseller
-#Parselleri toprak türüne göre gruplandırır.
+# Parselleri toprak türüne göre gruplandırır.
     
     def toprak_turune_gore_grupla(self):
         gruplar = {}
@@ -299,7 +299,7 @@ class ParselServisi:
                 en_verimli = parsel
 
         return en_verimli
-    # İki parselin beklenen verimlerini karşılaştırır.
+# İki parselin beklenen verimlerini karşılaştırır.
     def verim_karsilastir(self, birinci_no, ikinci_no):
         birinci = self.parsel_getir(birinci_no)
         ikinci = self.parsel_getir(ikinci_no)
@@ -320,7 +320,7 @@ class ParselServisi:
             "verim_farki": abs(birinci_verim - ikinci_verim),
             "sonuc": sonuc
         }
-    # Parsellerin kullanım oranını yüzde olarak hesaplar.
+# Parsellerin kullanım oranını yüzde olarak hesaplar.
     def kullanim_orani(self):
         toplam_alan = 0
         ekili_alan = 0
@@ -335,7 +335,7 @@ class ParselServisi:
             return 0
 
         return round(ekili_alan / toplam_alan * 100, 2)
-    # Toprak türlerine göre toplam beklenen verimi hesaplar.
+# Toprak türlerine göre toplam beklenen verimi hesaplar.
     def toprak_turune_gore_verim(self):
         verimler = {}
 
@@ -349,7 +349,7 @@ class ParselServisi:
             verimler[toprak] += verim
 
         return verimler
-        # Parsellerin genel istatistik raporunu oluşturur.
+# Parsellerin genel istatistik raporunu oluşturur.
     def istatistik_raporu(self):
         parseller = self._depo.tumunu_getir()
 

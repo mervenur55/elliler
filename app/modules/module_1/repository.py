@@ -1,4 +1,3 @@
-
 from .base import TemelParsel
 
 # Parselleri bellekte numaralarına göre saklayan depo sınıfı.
@@ -49,11 +48,22 @@ class ParselDeposu:
     def toprak_turune_gore_filtrele(self, toprak_turu):
         return [parsel for parsel in self._parseller.values() if parsel.toprak_turu == toprak_turu]
 
-# Alanı verilen iki değer arasında kalan parselleri listeler.
+# Alanı verilen aralıkta olan parselleri listeler.
     def alan_araligina_gore_filtrele(self, en_az, en_cok):
+        for sinir in (en_az, en_cok):
+            if isinstance(sinir, bool) or not isinstance(sinir, (int, float)):
+                raise ValueError("Alan sınırları sayı olmalıdır.")
+            if not 0 <= sinir < float("inf"):
+                raise ValueError("Alan sınırları sıfır veya pozitif ve sonlu olmalıdır.")
+
         if en_az > en_cok:
             raise ValueError("En az alan, en çok alandan büyük olamaz.")
-        return [parsel for parsel in self._parseller.values() if en_az <= parsel.alan_dekar <= en_cok]
+
+        return [
+            parsel
+            for parsel in self._parseller.values()
+            if en_az <= parsel.alan_dekar <= en_cok
+        ]
 # Depoda kaç parsel olduğunu verir.
     def sayi(self):
         return len(self._parseller)
@@ -65,7 +75,7 @@ class ParselDeposu:
     def numaralari_getir(self):
         return sorted(self._parseller)
     
-    # Parselleri adlarında geçen kelimeye göre arar.
+# Parselleri adlarında geçen kelimeye göre arar.
     def ada_gore_ara(self, parca):
         if not isinstance(parca, str) or not parca.strip():
             raise ValueError("Arama metni boş olamaz.")

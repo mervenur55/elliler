@@ -1,4 +1,4 @@
-from .implementations import MeyveBahcesi, ParselServisi, SebzeParseli, TahilParseli,SeraParseli
+from .implementations import MeyveBahcesi, ParselServisi, SebzeParseli, TahilParseli, SeraParseli
 from .repository import ParselDeposu
 
 
@@ -14,7 +14,6 @@ def parselleri_goster():
         print(parsel.ozetle())
         print("Beklenen verim:", parsel.beklenen_verimi_hesapla(), "kg")
 
-
 # Parselin ekimden örnek hasat kaydına kadar nasıl ilerlediğini gösterir.
 def hasat_akisini_goster():
     depo = ParselDeposu()
@@ -27,14 +26,14 @@ def hasat_akisini_goster():
     servis.durum_guncelle("P001", "hasada_hazir")
     print("Hasat öncesi:", parsel.ozetle())
 
-    # Parselin bilgilerini ve depo özetini hasattan önce gösterir.
+# Parselin bilgilerini ve depo özetini hasattan önce gösterir.
     print("Durum geçmişi:", parsel.durum_gecmisi)
     print("Sözlük:", parsel.sozluge_cevir())
     print("Toplam beklenen verim:", servis.toplam_beklenen_verim(), "kg")
     print("Ürün sayıları:", servis.urun_sayilari())
     print("Depodaki parsel sayısı:", depo.sayi())
 
-    # Parsel numarası ve ürün adıyla örnek bir hasat kaydı oluşturur.
+# Parsel numarası ve ürün adıyla örnek bir hasat kaydı oluşturur.
     def ornek_hasat_kaydi(parsel_no, urun_adi):
         return {"parsel_no": parsel_no, "urun_adi": urun_adi}
 
@@ -43,10 +42,8 @@ def hasat_akisini_goster():
     print("Hasat sonrası:", parsel.ozetle())
 
 
-if __name__ == "__main__":
-    parselleri_goster()
-    hasat_akisini_goster()
-    # Parsel yönetiminin gelişmiş özelliklerini gösterir.
+
+# Parsel yönetiminin gelişmiş özelliklerini gösterir.
 def ikinci_senaryo():
     print("\n===== PARSEL YÖNETİMİ İKİNCİ SENARYO =====")
 
@@ -122,7 +119,10 @@ def ikinci_senaryo():
         print(anahtar, ":", deger)
 
     print("\n===== İKİNCİ SENARYO TAMAMLANDI ======")
+# Demo çalıştırılınca üç örneği sırayla gösterir.
 if __name__ == "__main__":
+    parselleri_goster()
+    hasat_akisini_goster()
     ikinci_senaryo()
           
    

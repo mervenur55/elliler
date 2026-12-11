@@ -1,52 +1,38 @@
-from app.modules.module_1.implementations import (
-    Base1SubClass1, Base1SubClass2
-)
+from app.modules.module_1.implementations import ParselServisi,TahilParseli
+from app.modules.module_1.repository import ParselDeposu
+from app.modules.module_3.implementations import HasatServisi
+from app.modules.module_3.repository import HasatRepository
 
-from app.modules.module_2.implementations import (
-    Base2SubClass1, Base2SubClass2
-)
-
-from app.modules.module_3.implementations import (
-    Base3SubClass1, Base3SubClass2
-)
-
-from app.modules.module_4.implementations import (
-    Base4SubClass1, Base4SubClass2
-)
-
+# Parselde yetişen ürünü hasat modülüne kaydeder.
 def run_demo():
-    print("=== PROJECT MENU ===")
+    parsel_servisi=ParselServisi(ParselDeposu())
+    hasat_servisi=HasatServisi(HasatRepository())
 
-    # Ogrenci 1 (Modul 1)
-    base_1 = [
-        Base1SubClass1("parametre1"),
-        Base1SubClass2("parametre2")
-    ]
-    for n in base_1:
-        n.method1()
+    parsel=TahilParseli("P001", "Kuzey Tarlası",10,"Killi","Buğday",300)
+    parsel_servisi.parsel_ekle(parsel)
+    parsel_servisi.urun_ek(parsel.parsel_no, "Buğday")
+    parsel_servisi.durum_guncelle(parsel.parsel_no, "buyuyor")
+    parsel_servisi.durum_guncelle(parsel.parsel_no, "hasada_hazir")
+    print("Hasat öncesi:", parsel.ozetle())
 
-    # Ogrenci 2 (Modul 2)
-    base_2 = [
-        Base2SubClass1("parametre3"),
-        Base2SubClass2("parametre4")
-    ]
-    for n in base_2:
-        n.method2()
+# Hasat modülü için parsel numarasını sayısal kimlikle eşler.
+    parsel_kimlikleri = {parsel.parsel_no: 1}
 
-        
-    # Ogrenci 3 (Modul 3)
-    base_3 = [
-        Base3SubClass1("parametre5"),
-        Base3SubClass2("parametre6")
-    ]
-    for p in base_3:
-        p.method3()
-
-    # Ogrenci 4 (Modul 4)
-    object1 = Base4SubClass1("parametre7")
-    object2 = Base4SubClass2("parametre8")
-    object1.method4()
-    object2.method4()
+# Örnek hasat ölçümlerini gerçek hasat servisine iletir.
+    def hasat_kaydet(parsel_no,urun_adi):
+        return hasat_servisi.tahil_olustur(
+            hasat_id=1,
+            parsel_id=parsel_kimlikleri[parsel_no],
+            urun_adi=urun_adi,
+            miktar_kg=2800,
+            kalite="A",
+            nem_orani=12,
+        )
+    
+    hasat = parsel_servisi.hasadi_tamamla(parsel.parsel_no, hasat_kaydet)
+    kayit = hasat_servisi.hasat_getir(hasat.hasat_id)
+    print("Hasat kaydı:", kayit.hasat_id, kayit.urun_adi, kayit.miktar_kg, "kg")
+    print("Hasat sonrası:", parsel.ozetle())
 
 if __name__ == "__main__":
     run_demo()
