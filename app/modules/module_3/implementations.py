@@ -443,7 +443,7 @@ class HasatServisi:
 
     #belirli bir tarihteki hasat miktarını hesaplar.
     def gunluk_hasat_miktari(self,tarih):
-        hasatlar =self.__repository.tarihe_gor_filtrele(tarih)
+        hasatlar =self.__repository.tarihe_gore_filtrele(tarih)
         return self.toplam_miktar_hesapla(hasatlar)
 
     #tarih aralığındaki toplam hasat miktarını hesaplar.

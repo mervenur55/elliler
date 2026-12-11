@@ -1,5 +1,6 @@
 from app.modules.module_3.implementations import HasatServisi
 from app.modules.module_3.repository import HasatRepository
+from datetime import date,timedelta
 
 
 #hasat ve depo sisteminin çalışmasını gösterir.
@@ -62,7 +63,49 @@ def demo():
     for baslik,deger in rapor.items():
         print(baslik,':',deger)
 
+    print('\nDepo kapasite raporu:')
+    kapasite_raporu=servis.depo_kapasite_raporu(2000)
+    for baslik,deger in kapasite_raporu.items():
+        print(baslik,':',deger)
+
+    print('\nTarih bazlı hasat işlemleri:')
+    bugun=date.today()
+    print('bugünkü hasat:',servis.gunluk_hasat_miktari(bugun))
+    print('aylık rapor:',servis.aylik_hasat_raporu(bugun.year, bugun.month))
+
+    print('\nSebze raf ömrü kontrolü:')
+    h4= servis.sebze_olustur(4,2,'biber',150,'A',10)
+    h4.hasat_tarihi=bugun- timedelta(days=8)
+    servis.depoya_al(4)
+    print('kalan raf ömrü:', servis.sebze_kalan_raf_omru(4))
+
+    print('\nBozulma riski taşıyan sebzeler')
+    for hasat in repository.hasat_ara('elma'):
+        print(hasat.urun_adi, hasat.miktar_kg)
+
+    print('\nMiktara göre sıralama:')
+    for hasat in repository.miktara_gore_sirala():
+        print(hasat.urun_adi, hasat.miktar_kg)
+
+    print('\nHasat istatistikleri:')
+    print('Ortalama miktar:',servis.ortalama_hasat_miktari())
+    print('en büyük hasat:',servis.en_buyuk_hasat().urun_adi)
+    print('en küçük hasat:', servis.en_kucuk_hasat().urun_adi)
+
+    print('\nÜrün bazlı hasat raporu:')
+    for urun,miktar in servis.urun_bazli_hasat_raporu().items():
+        print(urun,miktar)
+
+    print('\Parsel bazlı hasat raporu:')
+    for parsel,miktar in servis.parsel_bazli_hasat_raporu().items():
+        print(parsel,miktar)
+
+    print('\Kalite bazlı hasat raporu:')
+    for kalite,miktar in servis.kalite_bazli_hasat_raporu().items():
+        print(kalite,miktar)
+
+
 if __name__ == '__main__':
     demo()
-    
+
 
