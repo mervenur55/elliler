@@ -1,0 +1,10 @@
+Ekip numarası: 10
+Ekip adı: Eliller
+
+GitHup repo bağlantısı:
+https://github.com/mervenur55/elliler
+
+ekip üyeleri:
+Merve Nur Erken - mervenur55
+Melike Akkuş - melikeakkus111-creator
+
