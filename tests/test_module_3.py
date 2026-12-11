@@ -356,5 +356,83 @@ class RafOmruTestleri(unittest.TestCase):
         with self.assertRaises(TypeError):
             self.servis.sebze_kalan_raf_omru(4)
 
+#hasat arama ve sıralama işlemlerini test eder.
+class HasatIstatistikTestleri(unittest.TestCase):
+
+    #örnek hasat kayıtlarını oluşturur.
+    def setUp(self):
+        self.repo=HasatRepository()
+        self.servis =HasatServisi(self.repo)
+        self.h1= self.servis.tahil_olustur(1,1,'buğday',500,'A',12)
+        self.h2=self.servis.sebze_olustur(2,1,'domates',300,'B',10)
+        self.h3=self.servis.meyve_olustur(3,2,'elma',250,'A',80)
+        self.h2.hasat_tarihi = date.today() -timedelta(days=5)
+
+    #ürün adına göre aramayı test eder.
+    def test_hasat_arama(self):
+        sonuc= self.repo.hasat_ara('dom')
+        self.assertEqual(len(sonuc),1)
+        self.assertIs(sonuc[0],self.h2)
+
+    #bulunamayan ürünleri test eder.
+    def test_bos_arama(self):
+        with self.assertRaises(ValueError):
+            self.repo.hasat_ara('')
+
+    #artan miktar sıralmasını test eder.
+    def test_artan_siralama(self):
+        sonuc= self.repo.miktara_gore_sirala()
+        self.assertIs(sonuc[0],self.h3)
+        self.assertIs(sonuc[-1],self.h1)
+
+    #azalan miktar sırlamasını test eder.
+    def test_azalan_siralama(self):
+        sonuc=self.repo.miktara_gore_sirala(True)
+        self.assertIs(sonuc[0],self.h1)
+        self.assertIs(sonuc[-1],self.h3)
+
+    #tarihe göre sıralamayı test eder.
+    def test_tarih_siralama(self):
+        sonuc=self.repo.tarihe_gore_sirala()
+        self.assertIs(sonuc[0],self.h2)
+
+    #ürün adına göre sıralamayı test eder.
+    def test_urun_siralama(self):
+        sonuc= self.repo.urun_adina_gore_sirala()
+        self.assertIs(sonuc[0], self.h1)
+        self.assertIs(sonuc[-1], self.h3)
+
+    #ortalama hasat miktarını test eder.
+    def test_ortalama_hasat(self):
+        self.assertEqual(self.servis.ortalama_hasat_miktari(),350)
+
+    #en büyük hasatı test eder.
+    def test_en_buyuk_hasat(self):
+        self.assertIs(self.servis.en_buyuk_hasat(),self.h1)
+
+    #en küçük hasadı test eder.
+    def test_en_kucuk_hasat(self):
+        self.assertIs(self.servis.en_kucuk_hasat(),self.h3)
+
+    #ürün bazlı raporu test eder.
+    def test_urun_bazli_rapor(self):
+        rapor=self.servis.urun_bazli_hasat_raporu()
+        self.assertEqual(rapor['buğday'],500)
+        self.assertEqual(rapor['domates'],300)
+        self.assertEqual(rapor['elma'],250)
+
+    #kalite bazlı raporu test eder.
+    def test_kalite_bazli_rapor(self):
+        rapor=self.servis.kalite_bazli_hasat_raporu()
+        self.assertEqual(rapor['A'],750)
+        self.assertEqual(rapor['B'],300)
+        self.assertEqual(rapor['C'],0)
+
+    #parsel bazlı raporu test eder.
+    def test_parsel_bazli_rapor(self):
+        rapor= self.servis.parsel_bazli_hasat_raporu()
+        self.assertEqual(rapor[1],800)
+        self.assertEqual(rapor[2],250)
+
 
 
