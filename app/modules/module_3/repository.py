@@ -135,7 +135,7 @@ class HasatRepository:
             raise TypeError('tarih date türünden olmalıdır.')
 
     #belirli bir tarihte yapılan hasatları listeler.
-    def tarihe_gor_filtrele(self,tarih):
+    def tarihe_gore_filtrele(self,tarih):
         self.tarih_kontrolu(tarih)
         sonuc=[]
         for hasat in self.__kayitlar.values():
@@ -171,6 +171,49 @@ class HasatRepository:
             if hasat.hasat_yili() == yil and hasat.hasat_ayi() == ay:
                 sonuc.append(hasat)
         return sonuc
+
+    #ürün adıının bir kısmına göre hasatı arar.
+    def hasat_ara(self,kelime):
+        if not isinstance(kelime,str):
+            raise TypeError('Arama kelimesi metin olmalıdır.')
+        kelime=kelime.strip().casefold()
+        if not kelime:
+            raise ValueError('arama kelimesi boş olamaz')
+
+        sonuc=[]
+        for hasat in self.__kayitlar.values():
+            if kelime in hasat.urun_adi.casefold():
+                sonuc.append(hasat)
+        return sonuc
+
+    #hasadın miktarını döndürür.
+    @staticmethod
+    def miktar_getir(hasat):
+        return hasat.miktar_kg
+
+    #hasadın tarihini döndürür
+    @staticmethod
+    def tarih_getir(hasat):
+        return hasat.hasat_tarihi
+
+    #hasadın ürün adını döndürür.
+    @staticmethod
+    def urun_adi_getir(hasat):
+        return hasat.urun_adi.casefold()
+
+    #hasatları miktarları,tarihlerine ve ürün adlarına göre sıralar.
+    def miktara_gore_sirala(self,azalan=False):
+        hasatlar=self.tum_kayitlar()
+        return sorted(hasatlar,key=self.miktar_getir,reverse=azalan)
+
+    def tarihe_gore_sirala(self,azalan=False):
+        hasatlar =self.tum_kayitlar()
+        return sorted(hasatlar,key=self.tarih_getir,reverse=azalan)
+    
+    def urun_adina_gore_sirala(self):
+        hasatlar=self.tum_kayitlar()
+        return sorted(hasatlar,key=self.urun_adi_getir)
+
     
 
     
