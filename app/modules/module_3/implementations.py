@@ -98,7 +98,6 @@ class MeyveHasadi(HasatTemel):
         self.kalibre=kalibre
 
     #meyvenin milimetre cinsinden çapını döndürür
-    #birimleri kendim belirledim
     @property
     def kalibre(self):
         return self.__kalibre

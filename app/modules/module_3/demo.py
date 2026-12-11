@@ -79,7 +79,11 @@ def demo():
     servis.depoya_al(4)
     print('kalan raf ömrü:', servis.sebze_kalan_raf_omru(4))
 
-    print('\nBozulma riski taşıyan sebzeler')
+    print('\nBozulma riski taşıyan sebzeler:')
+    for hasat in servis.riskli_sebzeler():
+        print(hasat.urun_adi, hasat.miktar_kg)
+
+    print('\nHasat arama:')
     for hasat in repository.hasat_ara('elma'):
         print(hasat.urun_adi, hasat.miktar_kg)
 
@@ -96,11 +100,11 @@ def demo():
     for urun,miktar in servis.urun_bazli_hasat_raporu().items():
         print(urun,miktar)
 
-    print('\Parsel bazlı hasat raporu:')
+    print('\nParsel bazlı hasat raporu:')
     for parsel,miktar in servis.parsel_bazli_hasat_raporu().items():
         print(parsel,miktar)
 
-    print('\Kalite bazlı hasat raporu:')
+    print('\nKalite bazlı hasat raporu:')
     for kalite,miktar in servis.kalite_bazli_hasat_raporu().items():
         print(kalite,miktar)
 

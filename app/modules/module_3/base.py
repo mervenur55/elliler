@@ -47,9 +47,12 @@ class HasatTemel(ABC):
             raise ValueError('hasat ID pozitif olmalıdır.')
         self.__hasat_id=deger
 
+    #parsel kimliğini döndürür.
     @property
     def parsel_id(self):
         return self.__parsel_id
+
+    #parsel kimliliğinin geçerliliğini kontrol eder.
     @parsel_id.setter
     def parsel_id(self,deger):
         if type(deger) != int:
@@ -57,7 +60,7 @@ class HasatTemel(ABC):
         if deger <=0:
             raise ValueError('parsel ID pozitif olmalı')
         self.__parsel_id=deger
-
+    #kalite seviyesini döndürür.
     @property
     def kalite(self):
         return self.__kalite
@@ -75,17 +78,19 @@ class HasatTemel(ABC):
     @property
     def durum(self):
         return self.__durum
-
+    #hasat durumunun geçerliliğini kontrol eder.
     @durum.setter
     def durum(self,deger):
         if deger not in self.GECERLİ_DURUMLAR:
             raise ValueError('geçersiz hasat durumu')
         self.__durum=deger
 
+    #alt sınıfların depolama koşullarını tanımlamasını sağlar.
     @abstractmethod
     def depolama_kosullari(self):
         pass
 
+    #alt sınıfların kalite değerlendirmesi yapmasını sağlar.
     @abstractmethod
     def kalite_degerlendir(self):
         pass
